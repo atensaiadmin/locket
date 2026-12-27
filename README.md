@@ -70,6 +70,17 @@ flags: `--domain`, `--token`, `--addr`, `--config`, `--pbhome`, `--version`
 > reach it through an SSH tunnel — you can add a domain later without
 > reinstalling. See [docs/quickstart.md](docs/quickstart.md).
 
+### Try it without installing
+
+Grab a binary from [releases](https://github.com/atensaiadmin/locket/releases)
+and run it in demo mode — a seeded sample fleet (fake data, nothing on your
+machine is touched), no PocketBase or systemd needed, no access key:
+
+```bash
+./locket --demo
+# open http://127.0.0.1:8090
+```
+
 ## Quick start
 
 1. Install (above)

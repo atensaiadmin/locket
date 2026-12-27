@@ -84,6 +84,10 @@ func handleCreateProject(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusMethodNotAllowed, map[string]any{"error": "method not allowed"})
 		return
 	}
+	if *demo {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "creating projects is disabled in demo mode"})
+		return
+	}
 
 	var req createProjectReq
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {

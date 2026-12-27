@@ -27,5 +27,6 @@ func handleSettings(w http.ResponseWriter, r *http.Request) {
 		"install_dir": *installDir,
 		"auth_file":   *authFile,
 		"auth_source": source,
+		"demo":        *demo,
 	})
 }

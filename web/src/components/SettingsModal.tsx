@@ -101,12 +101,20 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
         </div>
 
         <div className="flex flex-col gap-5 overflow-auto p-4 text-sm">
+          {info?.demo && (
+            <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+              Demo mode — this dashboard serves sample data. No PocketBase instances are being
+              managed and nothing on this machine is touched.
+            </p>
+          )}
           {/* Access key */}
           <section>
             <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-400">
               Access key
             </h3>
-            {envManaged ? (
+            {info?.demo ? (
+              <p className="mt-2 text-xs text-slate-500">Access keys aren't used in demo mode.</p>
+            ) : envManaged ? (
               <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-800">
                 The access key is managed by the <code>LOCKET_TOKEN</code> environment variable in
                 the systemd unit. To change it on the server:

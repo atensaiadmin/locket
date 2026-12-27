@@ -10,6 +10,9 @@ import (
 // This is a SAFETY boundary: only known actions, only for projects that exist
 // in projects.conf (validated by the caller).
 func runAction(action, name string) (string, error) {
+	if *demo {
+		return demoActionOutput(action, name), nil
+	}
 	scriptsDir := filepath.Join(*pbHome, "scripts")
 
 	var cmd *exec.Cmd

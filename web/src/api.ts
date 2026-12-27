@@ -195,6 +195,7 @@ export interface SettingsInfo {
   install_dir: string
   auth_file: string
   auth_source: 'env' | 'file' | 'none'
+  demo?: boolean
 }
 
 export async function fetchSettings(): Promise<SettingsInfo> {

@@ -23,6 +23,7 @@ var (
 	authFile    = flag.String("auth-file", "/opt/locket/auth.json", "path to the access-key store")
 	installDir  = flag.String("install-dir", "/opt/locket", "Locket install dir (used by the self-updater)")
 	showVersion = flag.Bool("version", false, "print the Locket version and exit")
+	demo        = flag.Bool("demo", false, "demo mode: seeded sample instances (fake data, no PocketBase required)")
 )
 
 func main() {
@@ -37,10 +38,17 @@ func main() {
 		return
 	}
 
+	// Demo mode is read-only fake data, so it needs no access key — but keep it
+	// on loopback unless the user explicitly picked a non-public address.
+	if *demo && addrBindsPublic(*addr) {
+		*addr = "127.0.0.1:8090"
+		log.Printf("demo mode: sample data only — binding to loopback %s", *addr)
+	}
+
 	// Safety guard (closes the first-visit window): if no access key is set and
 	// we'd bind all interfaces, refuse to start. Set a key first via the UI on
 	// 127.0.0.1, or export LOCKET_TOKEN.
-	if !keyIsSet() && addrBindsPublic(*addr) {
+	if !*demo && !keyIsSet() && addrBindsPublic(*addr) {
 		log.Fatalf("no access key configured and %s binds all interfaces.\n"+
 			"Set one by running on localhost and opening the setup screen, or export LOCKET_TOKEN=...", *addr)
 	}
@@ -63,7 +71,11 @@ func main() {
 	staticRoot, _ := fs.Sub(staticFS, "static")
 	http.Handle("/", http.FileServer(http.FS(staticRoot)))
 
-	log.Printf("Locket listening on %s (config: %s)", *addr, *configPath)
+	if *demo {
+		log.Printf("Locket listening on %s (demo mode — sample data, no PocketBase required)", *addr)
+	} else {
+		log.Printf("Locket listening on %s (config: %s)", *addr, *configPath)
+	}
 	log.Fatal(http.ListenAndServe(*addr, nil))
 }
 
@@ -77,6 +89,11 @@ func handleInstances(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusMethodNotAllowed, map[string]any{"error": "method not allowed"})
 		return
 	}
+	if *demo {
+		writeJSON(w, http.StatusOK, demoInstanceRows())
+		return
+	}
+
 	projects, err := loadProjects(*configPath)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]any{
@@ -110,6 +127,14 @@ func handleHistory(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "missing project name"})
 		return
 	}
+	if *demo {
+		if _, ok := demoFindProject(name); !ok {
+			writeJSON(w, http.StatusNotFound, map[string]any{"error": "unknown project: " + name})
+			return
+		}
+		writeJSON(w, http.StatusOK, demoHistory(name))
+		return
+	}
 	projects, err := loadProjects(*configPath)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": err.Error()})
@@ -131,10 +156,16 @@ func handleInstanceAction(w http.ResponseWriter, r *http.Request) {
 	}
 	name, action := parts[0], parts[1]
 
-	projects, err := loadProjects(*configPath)
-	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": err.Error()})
-		return
+	var projects []Project
+	if *demo {
+		projects = demoProjects
+	} else {
+		var err error
+		projects, err = loadProjects(*configPath)
+		if err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": err.Error()})
+			return
+		}
 	}
 	if _, ok := findProject(projects, name); !ok {
 		writeJSON(w, http.StatusNotFound, map[string]any{"error": "unknown project: " + name})
@@ -148,6 +179,10 @@ func handleInstanceAction(w http.ResponseWriter, r *http.Request) {
 			fmt.Sscanf(v, "%d", &lines)
 		}
 		level := r.URL.Query().Get("level")
+		if *demo {
+			writeJSON(w, http.StatusOK, demoLogs(name, lines, level))
+			return
+		}
 		writeJSON(w, http.StatusOK, fetchLogs(name, lines, level))
 		return
 	}

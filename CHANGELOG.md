@@ -3,6 +3,22 @@
 All notable changes to Locket. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [0.6.6] — 2026-12-27
+
+**Demo mode: try the dashboard without PocketBase or systemd.**
+
+### Added
+- `locket --demo` serves a seeded sample fleet — three instances (one with a
+  simulated outage), fake ops numbers, seeded health-history sparklines, sample
+  `journalctl`-style logs (with level filtering) and simulated deploy/restart
+  output. Read-only showcase on loopback (`127.0.0.1:8090`), no access key.
+- Demo mode never phones home for the update check; New Project, Update and
+  change-key are refused with clear messages; the dashboard labels itself
+  ("demo — sample data") in the header and Settings.
+- Tests for demo data (rows, history, log level filter, simulated actions,
+  auth bypass).
+- Landing, README, Features and Quick start mention `./locket --demo`.
+
 ## [0.6.5] — 2026-12-27
 
 **Docs: troubleshooting FAQ, requirements summary, consistent links.**

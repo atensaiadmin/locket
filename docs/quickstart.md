@@ -3,6 +3,10 @@
 Get Locket running on a server that already has PocketBase (with a
 `projects.conf` at `/opt/pocketbase/projects.conf`).
 
+> **Just looking?** Run a release binary with `./locket --demo` — it serves a
+> seeded sample fleet on `http://127.0.0.1:8090` (fake data, no PocketBase or
+> systemd needed, no access key) so you can try the dashboard first.
+
 ## 1. Install (one command)
 
 Run as **root** on the server that already runs PocketBase (Linux + systemd):

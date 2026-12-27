@@ -66,6 +66,9 @@ func validKey(k string) bool {
 
 // authOK inspects the Authorization header (Bearer <key>).
 func authOK(r *http.Request) bool {
+	if *demo {
+		return true
+	}
 	if !keyIsSet() {
 		// No key configured yet → setup mode. The bind guard in main() prevents
 		// this from ever being publicly reachable in that state.
@@ -99,6 +102,10 @@ func addrBindsPublic(addr string) bool {
 
 // GET /api/auth/status → { setup_required, authenticated }
 func handleAuthStatus(w http.ResponseWriter, r *http.Request) {
+	if *demo {
+		writeJSON(w, http.StatusOK, map[string]any{"setup_required": false, "authenticated": true})
+		return
+	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"setup_required": !keyIsSet(),
 		"authenticated":  authOK(r),
@@ -141,6 +148,10 @@ func writeKeyHash(hash string) error {
 func handleAuthChangeKey(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		writeJSON(w, http.StatusMethodNotAllowed, map[string]any{"error": "method not allowed"})
+		return
+	}
+	if *demo {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "access keys are not used in demo mode"})
 		return
 	}
 	if strings.TrimSpace(os.Getenv("LOCKET_TOKEN")) != "" {

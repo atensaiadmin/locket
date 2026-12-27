@@ -64,6 +64,11 @@ type VersionInfo struct {
 
 // handleVersion returns the running version + whether a newer release exists.
 func handleVersion(w http.ResponseWriter, r *http.Request) {
+	if *demo {
+		// demo mode never phones home for the update check
+		writeJSON(w, http.StatusOK, VersionInfo{Version: Version})
+		return
+	}
 	latest := latestRelease()
 	update := latest != "" && Version != "dev" && semverCompare(latest, Version) > 0
 	writeJSON(w, http.StatusOK, VersionInfo{

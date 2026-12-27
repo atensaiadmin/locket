@@ -6,6 +6,7 @@ import {
   runAction,
   startUpdate,
   fetchAuthStatus,
+  fetchSettings,
   storeKey,
   clearStoredKey,
   type Instance,
@@ -68,6 +69,7 @@ export default function App() {
   const [logsFor, setLogsFor] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [demo, setDemo] = useState(false)
   const [version, setVersion] = useState<VersionInfo | null>(null)
   const [auth, setAuth] = useState<'loading' | 'setup' | 'login' | 'ready'>('loading')
   const [errorHint, setErrorHint] = useState<string | null>(null)
@@ -109,6 +111,7 @@ export default function App() {
   }
 
   const loadVersion = () => fetchVersion().then(setVersion).catch(() => {})
+  const loadSettings = () => fetchSettings().then((s) => setDemo(!!s.demo)).catch(() => {})
 
   // One-click update: ask the server to run update.sh, then wait for Locket to
   // come back with a new version and reload the page.
@@ -160,6 +163,7 @@ export default function App() {
           setAuth('ready')
           await load()
           loadVersion()
+          loadSettings()
         } else {
           setAuth('login')
         }
@@ -197,6 +201,7 @@ export default function App() {
     setAuth('ready')
     await load()
     loadVersion()
+    loadSettings()
   }
 
   const logout = () => {
@@ -259,6 +264,11 @@ export default function App() {
                 v{version.version.replace(/^v/, '')}
               </span>
             )}
+            {demo && (
+              <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-700">
+                demo — sample data
+              </span>
+            )}
           </h1>
           <div className="flex items-center gap-2">
             <a
@@ -269,7 +279,11 @@ export default function App() {
             >
               Docs
             </a>
-            <Button onClick={() => setCreating(true)} disabled={!!busy}>
+            <Button
+              onClick={() => setCreating(true)}
+              disabled={!!busy || demo}
+              title={demo ? 'Disabled in demo mode' : undefined}
+            >
               ＋ New Project
             </Button>
             <Button variant="ghost" onClick={load} disabled={!!busy}>

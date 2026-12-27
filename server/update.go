@@ -21,6 +21,10 @@ func handleUpdate(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusMethodNotAllowed, map[string]any{"error": "method not allowed"})
 		return
 	}
+	if *demo {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "updates are disabled in demo mode"})
+		return
+	}
 
 	script := filepath.Join(*installDir, "scripts", "update.sh")
 	if _, err := os.Stat(script); err != nil {

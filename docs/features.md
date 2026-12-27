@@ -25,6 +25,7 @@ all. Locket fills that gap: a beautiful, self-hosted dashboard for managing
 - **Deep-links** — jump straight into each instance's native admin (`/_/`)
 - **Access-key auth** — first-run setup + login, hashed keys, update checker
 - **Settings** — change your access key, see server paths, copy the update command
+- **Demo mode** — `locket --demo` serves a seeded sample fleet (fake data) to try the dashboard without PocketBase or systemd
 
 ## What it deliberately is NOT
 
