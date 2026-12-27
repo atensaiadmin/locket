@@ -31,6 +31,10 @@ func main() {
 	if len(os.Args) > 1 && os.Args[1] == "check" {
 		os.Exit(runCheck(os.Args[2:], os.Stdout))
 	}
+	// `locket init [flags]` — bootstrap a PocketBase home on a bare server.
+	if len(os.Args) > 1 && os.Args[1] == "init" {
+		os.Exit(runInit(os.Args[2:], os.Stdout))
+	}
 
 	flag.Parse()
 	if *showVersion {

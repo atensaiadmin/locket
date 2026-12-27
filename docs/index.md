@@ -111,7 +111,9 @@ One command, run as root on the server that already runs PocketBase (Linux + sys
 Prefer a release zip? Unzip it and run `sudo bash install.sh`. Locket only works
 where PocketBase already runs — it never bundles or modifies it.
 **Just looking?** Run a release binary with `./locket --demo` — a seeded sample
-fleet, no PocketBase needed.
+fleet, no PocketBase needed. **Bare server?** `sudo /opt/locket/locket init`
+downloads the official PocketBase release and creates the config, template and
+user for you.
 </div>
 
 ## Documentation

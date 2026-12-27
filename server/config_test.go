@@ -59,12 +59,14 @@ func TestLoadProjectsRejectsMalformedLine(t *testing.T) {
 	}
 }
 
-func TestLoadProjectsErrors(t *testing.T) {
+func TestLoadProjectsErrorsAndEmpty(t *testing.T) {
 	if _, err := loadProjects(filepath.Join(t.TempDir(), "missing.conf")); err == nil || !strings.Contains(err.Error(), "cannot read") {
 		t.Errorf("missing file error = %v", err)
 	}
+	// Zero entries is a valid state (a fresh `locket init` config).
 	p := writeConf(t, "# only comments\n\n")
-	if _, err := loadProjects(p); err == nil || !strings.Contains(err.Error(), "no projects found") {
-		t.Errorf("empty config error = %v", err)
+	projects, err := loadProjects(p)
+	if err != nil || len(projects) != 0 {
+		t.Errorf("comment-only config: projects=%v err=%v, want 0 projects and no error", projects, err)
 	}
 }

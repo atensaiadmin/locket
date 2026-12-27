@@ -3,6 +3,31 @@
 All notable changes to Locket. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [0.7.0] — 2026-12-27
+
+**`locket init` — bootstrap a PocketBase home on a bare server.**
+
+### Added
+- **`locket init [--pbhome DIR] [--config PATH] [--pocketbase-version latest|keep|X.Y.Z] [--dry-run]`**
+  — creates what Locket's provisioning expects on a fresh server:
+  - the **official PocketBase release binary**, downloaded from GitHub
+    (latest or a pinned version) and verified by running `--version`
+  - a starter `projects.conf` (comment-only — valid empty fleet)
+  - `project-template/{pb_hooks,pb_migrations,pb_public}` (the scaffold copied
+    into each new instance)
+  - the `pocketbase` system user (Linux, as root) and `/var/backups/pocketbase`
+  - checks for Caddy / systemd / provisioning scripts
+  Idempotent; `--dry-run` prints the plan without changing anything.
+- `projects.conf` with zero entries is no longer an error: the dashboard shows
+  its guided empty state, and `locket check` notes "none yet".
+- `locket check` suggests `locket init` when the config file is missing.
+- Docs: "How Locket treats PocketBase" boundary note (companion, not fork;
+  official CLI/API/env/migrations only) + README / Quick start / landing
+  mention `locket init`.
+
+### Changed
+- `install.sh` now hints at `locket init` when `projects.conf` is absent.
+
 ## [0.6.10] — 2026-12-27
 
 ### Fixed

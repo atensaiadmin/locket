@@ -48,6 +48,23 @@ runs `locket check` and prints your dashboard URL and next steps.
 > binds all interfaces) and no `--token` is given, the installer generates one,
 > prints it, and saves it to `/opt/locket/access-key.txt`.
 
+### Fresh server? Bootstrap PocketBase with `locket init`
+
+If this server doesn't have PocketBase yet, let Locket create the home everything
+else expects:
+
+```bash
+sudo /opt/locket/locket init                                # latest PocketBase + starter config + template
+sudo /opt/locket/locket init --dry-run                      # show what it would do, change nothing
+sudo /opt/locket/locket init --pocketbase-version 0.40.6    # pin a PocketBase version (or: keep)
+```
+
+It downloads the **official PocketBase release binary** to
+`/opt/pocketbase/pocketbase` (never a patched build), writes a starter
+`projects.conf`, creates `project-template/` (scaffold for new instances) and the
+`pocketbase` system user, makes `/var/backups/pocketbase`, and checks
+Caddy/systemd. It's idempotent — re-run it any time. Then continue below.
+
 ## 2. Open the dashboard
 
 - **Localhost-only:** tunnel to it, then open the URL:

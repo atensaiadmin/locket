@@ -48,8 +48,10 @@ func loadProjects(path string) ([]Project, error) {
 	if err := sc.Err(); err != nil {
 		return nil, fmt.Errorf("cannot read %s: %w", path, err)
 	}
-	if len(projects) == 0 {
-		return nil, fmt.Errorf("no projects found in %s", path)
+	// Zero entries is a valid state (e.g. right after `locket init`) — the
+	// dashboard shows its guided empty state instead of an error.
+	if projects == nil {
+		projects = []Project{}
 	}
 	return projects, nil
 }

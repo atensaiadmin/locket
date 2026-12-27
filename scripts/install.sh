@@ -125,8 +125,8 @@ fi
 
 if [ ! -f "$CONFIG" ]; then
   echo "WARN: $CONFIG not found — Locket will start but list no instances until you create it." >&2
-  echo "      Format — one line per PocketBase instance:  <name> <port> <domain>   (domain is optional)" >&2
-  echo "      Example:  myapp 8091 myapp.example.com" >&2
+  echo "      Fresh server? Run  $INSTALL_DIR/locket init  to set up PocketBase + a starter config there." >&2
+  echo "      Or create it yourself — one line per PocketBase instance:  <name> <port> <domain>   (domain is optional)" >&2
 fi
 
 REPO="atensaiadmin/locket"

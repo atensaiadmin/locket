@@ -60,11 +60,14 @@ func runCheck(args []string, out io.Writer) int {
 		ok = false
 		status(false, "config", "%v", err)
 		line("")
-		line("  Fix: create %s with one line per PocketBase instance:", *configPath)
+		line("  Fix: run `locket init` to create it, or create %s with one line per PocketBase instance:", *configPath)
 		line("      <name> <port> <domain>     e.g.  myapp 8091 myapp.example.com")
 		line("      (domain is optional:  myapp 8091)")
 	} else {
 		status(true, "config", "%s (%d project%s)", *configPath, len(projects), plural(len(projects)))
+		if len(projects) == 0 {
+			note("instances", "none yet — add one from the dashboard (＋ New Project) or edit this file")
+		}
 		for _, p := range projects {
 			dom := p.Domain
 			if dom == "" {

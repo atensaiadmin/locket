@@ -26,12 +26,26 @@ all. Locket fills that gap: a beautiful, self-hosted dashboard for managing
 - **Access-key auth** — first-run setup + login, hashed keys, update checker
 - **Settings** — change your access key, see server paths, copy the update command
 - **Demo mode** — `locket --demo` serves a seeded sample fleet (fake data) to try the dashboard without PocketBase or systemd
+- **`locket init`** — bootstrap a bare server: official PocketBase release binary, starter `projects.conf`, project template, `pocketbase` user, backup dir
 
 ## What it deliberately is NOT
 
 - Not a fork of PocketBase
 - Not a replacement for PocketBase's admin UI
 - Not a hosted SaaS (it's self-hosted, like the thing it manages)
+
+## How Locket treats PocketBase
+
+Locket is a companion, not a fork. It only uses surfaces PocketBase documents
+for app authors and operators:
+
+- runs PocketBase's **official release binary** (never a patched build)
+- uses its official CLI/API (e.g. `pocketbase superuser upsert`, `migrate up`,
+  the backups API) and documented environment variables (`PB_ENCRYPT_KEY`)
+- adds standard `pb_migrations` files — PocketBase itself runs them
+- reads metrics with systemd / journalctl / the filesystem; it never writes
+  PocketBase's SQLite files behind a running instance
+- deep-links to the native `/_/` admin instead of re-implementing it
 
 ## The story
 
@@ -46,5 +60,5 @@ all. Locket fills that gap: a beautiful, self-hosted dashboard for managing
 
 ## Status
 
-v0.5.4 — active development. See the [README](https://github.com/atensaiadmin/locket/blob/main/README.md) and
+v0.7.0 — active development. See the [README](https://github.com/atensaiadmin/locket/blob/main/README.md) and
 [CHANGELOG](https://github.com/atensaiadmin/locket/blob/main/CHANGELOG.md) for the current feature set.

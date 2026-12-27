@@ -37,6 +37,7 @@ PocketBase, and it only works where PocketBase is already running.
 - **Add project** — create a new instance from the dashboard (name, port, optional domain — the free port is suggested for you)
 - **Deep-links** — jump straight into each instance's native admin (`/_/`)
 - **Access-key auth** — first-run setup, login, hashed keys, update checker, and a **Settings** panel to change the key and see server paths
+- **`locket init`** — bootstrap a bare server: official PocketBase release binary, starter `projects.conf`, project template, `pocketbase` user, backup dir
 
 ## Installation (one command)
 
