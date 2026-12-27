@@ -1,17 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
-import { createProject, suggestPort } from '../api'
+import { createProject, dnsCheck, suggestPort, type CreateProjectResult, type DNSCheckResult } from '../api'
 import { Button } from './Button'
 
 interface NewProjectModalProps {
   defaultPort: string
   onClose: () => void
-  onCreated: (output: string) => void
+  onCreated: (result: CreateProjectResult) => void
 }
 
 export function NewProjectModal({ defaultPort, onClose, onCreated }: NewProjectModalProps) {
   const [name, setName] = useState('')
   const [port, setPort] = useState(defaultPort)
   const [domain, setDomain] = useState('')
+  const [suEmail, setSuEmail] = useState('')
+  const [suPassword, setSuPassword] = useState('')
+  const [dns, setDns] = useState<DNSCheckResult | null>(null)
+  const [dnsBusy, setDnsBusy] = useState(false)
+  const [dnsError, setDnsError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [output, setOutput] = useState<string | null>(null)
@@ -33,7 +38,23 @@ export function NewProjectModal({ defaultPort, onClose, onCreated }: NewProjectM
     }
   }, [])
 
-  const canSubmit = name.trim() && port.trim() && !busy
+  const checkDns = async () => {
+    const d = domain.trim().toLowerCase()
+    if (!d) return
+    setDnsBusy(true)
+    setDnsError(null)
+    setDns(null)
+    try {
+      setDns(await dnsCheck(d))
+    } catch (e) {
+      setDnsError(e instanceof Error ? e.message : 'DNS check failed')
+    } finally {
+      setDnsBusy(false)
+    }
+  }
+
+  const suInvalid = !!suPassword && !suEmail.trim()
+  const canSubmit = name.trim() && port.trim() && !suInvalid && !busy
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -41,15 +62,22 @@ export function NewProjectModal({ defaultPort, onClose, onCreated }: NewProjectM
     setError(null)
     setOutput(null)
     try {
-      const res = await createProject(name.trim(), port.trim(), domain.trim())
-      // Success: pass the provisioning output up (shown in the main output
-      // area) and close the modal — otherwise the form stays open with the
-      // "Create project" button still active, and re-clicking it errors with
-      // "project already exists".
-      onCreated(res.output)
+      const res = await createProject(
+        name.trim(),
+        port.trim(),
+        domain.trim(),
+        suEmail.trim().toLowerCase(),
+        suPassword,
+      )
+      // Success: the connect card + provisioning output are shown by the App,
+      // and the modal closes — otherwise the form stays open with the "Create
+      // project" button still active, and re-clicking errors with "project
+      // already exists".
+      onCreated(res)
       onClose()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'failed to create project')
+      const msg = e instanceof Error ? e.message : 'failed to create project'
+      setError(msg)
       const out = (e as { output?: string }).output
       if (out) setOutput(out) // show the script's own output so failures are diagnosable
     } finally {
@@ -59,7 +87,7 @@ export function NewProjectModal({ defaultPort, onClose, onCreated }: NewProjectM
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-      <div className="flex max-h-[80vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl">
+      <div className="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
           <h2 className="text-sm font-semibold">New Project</h2>
           <button
@@ -71,7 +99,7 @@ export function NewProjectModal({ defaultPort, onClose, onCreated }: NewProjectM
           </button>
         </div>
 
-        <form onSubmit={submit} className="flex flex-col gap-4 p-4">
+        <form onSubmit={submit} className="flex flex-col gap-4 overflow-y-auto p-4">
           <label className="block text-sm">
             <span className="mb-1 block text-slate-500">Name</span>
             <input
@@ -102,10 +130,24 @@ export function NewProjectModal({ defaultPort, onClose, onCreated }: NewProjectM
             </label>
 
             <label className="block text-sm">
-              <span className="mb-1 block text-slate-500">Domain (optional)</span>
+              <div className="mb-1 flex items-center justify-between">
+                <span className="text-slate-500">Domain (optional)</span>
+                <button
+                  type="button"
+                  onClick={checkDns}
+                  disabled={!domain.trim() || dnsBusy}
+                  className="text-xs font-medium text-slate-500 underline underline-offset-2 hover:text-slate-900 disabled:text-slate-300 disabled:no-underline"
+                >
+                  {dnsBusy ? 'Checking…' : 'Check DNS'}
+                </button>
+              </div>
               <input
                 value={domain}
-                onChange={(e) => setDomain(e.target.value)}
+                onChange={(e) => {
+                  setDomain(e.target.value)
+                  setDns(null)
+                  setDnsError(null)
+                }}
                 placeholder="idea1.example.com"
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none"
               />
@@ -114,6 +156,88 @@ export function NewProjectModal({ defaultPort, onClose, onCreated }: NewProjectM
               </span>
             </label>
           </div>
+
+          {dns && (
+            <div
+              className={`rounded-lg border px-3 py-2 text-xs ${
+                dns.matches_server
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                  : dns.resolves
+                    ? 'border-amber-200 bg-amber-50 text-amber-800'
+                    : 'border-slate-200 bg-slate-50 text-slate-600'
+              }`}
+            >
+              {dns.matches_server ? (
+                <>
+                  ✓ <strong>{dns.domain}</strong> points to this server ({dns.server_ip}).
+                </>
+              ) : dns.resolves ? (
+                <>
+                  ⚠ <strong>{dns.domain}</strong> resolves to {dns.addresses.join(', ')}, but this
+                  server is {dns.server_ip || 'unknown'}. Update the A record or requests will never
+                  reach your server — you can still create the project and fix DNS later.
+                </>
+              ) : (
+                <>
+                  ✕ <strong>{dns.domain}</strong> doesn't resolve yet
+                  {dns.error ? ` (${dns.error})` : ''}. Create an A record pointing to{' '}
+                  {dns.server_ip || 'this server'} — you can still create the project and fix DNS
+                  later.
+                </>
+              )}
+            </div>
+          )}
+
+          {dnsError && (
+            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+              DNS check failed: {dnsError}
+            </div>
+          )}
+
+          <fieldset className="rounded-lg border border-slate-200 p-3">
+            <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
+              Superuser (optional)
+            </legend>
+            <p className="mb-2 text-xs text-slate-500">
+              Creates the PocketBase admin with the official{' '}
+              <code className="rounded bg-slate-100 px-1">pocketbase superuser upsert</code> CLI so{' '}
+              <code className="rounded bg-slate-100 px-1">/_/</code> is ready to sign in to. Leave
+              both blank to create it yourself later.
+            </p>
+            <div className="grid grid-cols-2 gap-4">
+              <label className="block text-sm">
+                <span className="mb-1 block text-slate-500">Email</span>
+                <input
+                  type="email"
+                  value={suEmail}
+                  onChange={(e) => setSuEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  autoComplete="off"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none"
+                />
+              </label>
+              <label className="block text-sm">
+                <span className="mb-1 block text-slate-500">Password</span>
+                <input
+                  type="password"
+                  value={suPassword}
+                  onChange={(e) => setSuPassword(e.target.value)}
+                  placeholder="leave blank to generate"
+                  autoComplete="new-password"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none"
+                />
+              </label>
+            </div>
+            {suInvalid ? (
+              <span className="mt-2 block text-xs text-rose-600">
+                Enter a superuser email together with the password (or leave both blank).
+              </span>
+            ) : suEmail.trim() && !suPassword ? (
+              <span className="mt-2 block text-xs text-slate-400">
+                A strong password will be generated and shown once after creation.
+              </span>
+            ) : null}
+          </fieldset>
 
           {error && (
             <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">

@@ -12,6 +12,7 @@ import {
   type Instance,
   type HealthPoint,
   type VersionInfo,
+  type CreateProjectResult,
 } from './api'
 import { Button } from './components/Button'
 import { StatusDot } from './components/StatusDot'
@@ -19,6 +20,7 @@ import { LogsDrawer } from './components/LogsDrawer'
 import { AuthGate } from './components/AuthGate'
 import { Sparkline } from './components/Sparkline'
 import { NewProjectModal } from './components/NewProjectModal'
+import { ConnectCard } from './components/ConnectCard'
 import { SettingsModal } from './components/SettingsModal'
 import locketIcon from './assets/icon2.svg'
 
@@ -69,6 +71,7 @@ export default function App() {
   const [logsFor, setLogsFor] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [connectInfo, setConnectInfo] = useState<CreateProjectResult | null>(null)
   const [demo, setDemo] = useState(false)
   const [version, setVersion] = useState<VersionInfo | null>(null)
   const [auth, setAuth] = useState<'loading' | 'setup' | 'login' | 'ready'>('loading')
@@ -238,8 +241,10 @@ export default function App() {
     return String(max + 1)
   }
 
-  const onProjectCreated = (output: string) => {
-    if (output) setOutput(output)
+  const onProjectCreated = (result: CreateProjectResult) => {
+    if (result.output) setOutput(result.output)
+    setOutputError(false)
+    setConnectInfo(result)
     void load()
   }
 
@@ -327,6 +332,10 @@ export default function App() {
       </header>
 
       <main className="mx-auto max-w-6xl px-6 py-8">
+        {connectInfo && (
+          <ConnectCard result={connectInfo} onDismiss={() => setConnectInfo(null)} />
+        )}
+
         {error && (
           <div className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
             <p className="font-semibold">Couldn't load your instances</p>

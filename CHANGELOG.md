@@ -3,6 +3,42 @@
 All notable changes to Locket. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [0.7.1] — 2026-12-27
+
+**New Project wizard — DNS pre-check, superuser creation, connect card.**
+
+### Added
+- **DNS pre-check** — `GET /api/dns-check?domain=…` resolves the domain and
+  compares it with this server's public IP (cached, best effort). The New
+  Project modal has a **Check DNS** button that reports "points to this server",
+  "resolves elsewhere" (with both addresses) or "doesn't resolve yet". It is
+  informational only and never blocks creation.
+- **Superuser in the wizard** — optional email + password fields. After
+  `add.sh` succeeds Locket runs the official
+  `pocketbase superuser upsert <email> <password> --dir=<pbhome>/<name>/data`
+  CLI (as the `pocketbase` user when running as root). A blank password
+  generates a 20-character random password that is returned **once** and never
+  stored by Locket. `POST /api/projects` now also returns `instance` and
+  `superuser` objects; if the upsert fails the error says the instance is
+  running and prints the retry command.
+- **Connect card** — after a successful create the dashboard shows the new
+  instance's Admin UI link, API base URL and health endpoint, the superuser
+  email (plus the generated password, flagged shown-once) and a copy-ready
+  JavaScript SDK snippet, each with a copy button. Dismissible.
+- **Per-instance `PB_ENCRYPT_KEY`** — new instances get their own random key
+  instead of the shared `CHANGE_ME…` placeholder; it is also saved to
+  `<pbhome>/<name>/.pb_encrypt_key` (mode 600). `generate.sh` keeps the key an
+  existing unit already has — it never rotates a key that may have encrypted
+  data — and prints a note while an old placeholder is still in place.
+- Tests for superuser validation, password generation and the DNS-check
+  endpoint.
+
+### Changed
+- `generate.sh`: unit template comment + per-instance key handling above.
+- Docs: Quick start step 5 rewritten for the wizard; Features/README list the
+  wizard, per-instance secrets and connect card; refreshed New Project
+  screenshot and new connect-card screenshot.
+
 ## [0.7.0] — 2026-12-27
 
 **`locket init` — bootstrap a PocketBase home on a bare server.**

@@ -2,6 +2,8 @@ package main
 
 import (
 	"net"
+	"net/http"
+	"net/http/httptest"
 	"strconv"
 	"strings"
 	"testing"
@@ -45,5 +47,36 @@ func TestPortAvailableDetectsBusyPort(t *testing.T) {
 	port := strconv.Itoa(ln.Addr().(*net.TCPAddr).Port)
 	if portAvailable(port) {
 		t.Errorf("portAvailable(%s) = true, but the test listener holds it", port)
+	}
+}
+
+func TestGeneratePassword(t *testing.T) {
+	p := generatePassword(20)
+	if len(p) != 20 {
+		t.Errorf("len = %d, want 20", len(p))
+	}
+	for _, r := range p {
+		if !strings.ContainsRune("abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789", r) {
+			t.Errorf("character %q not in the safe alphabet", r)
+		}
+	}
+	if generatePassword(20) == p {
+		t.Error("two generated passwords should differ")
+	}
+}
+
+func TestCreateProjectSuperuserValidation(t *testing.T) {
+	cases := []struct{ body, want string }{
+		{`{"name":"demo","port":"8099","domain":"","superuser_email":"not-an-email"}`, "invalid superuser email"},
+		{`{"name":"demo","port":"8099","domain":"","superuser_password":"longenough123"}`, "superuser email is required"},
+		{`{"name":"demo","port":"8099","domain":"","superuser_email":"a@b.co","superuser_password":"short"}`, "at least 8 characters"},
+	}
+	for _, c := range cases {
+		req := httptest.NewRequest(http.MethodPost, "/api/projects", strings.NewReader(c.body))
+		rec := httptest.NewRecorder()
+		handleCreateProject(rec, req)
+		if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), c.want) {
+			t.Errorf("body %s → %d %s, want 400 containing %q", c.body, rec.Code, rec.Body.String(), c.want)
+		}
 	}
 }

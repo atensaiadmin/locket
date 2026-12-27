@@ -95,15 +95,35 @@ logs (`journalctl` per instance), and **Deploy / Restart** actions.
 
 ## 5. Add a project
 
-Hit **＋ New Project**, enter a name and port and (optionally) a domain —
-Locket prefills the first free port it finds. Without a domain the instance is
-served on its port only; with one, Locket also writes a Caddy site. Locket
-appends the project to `projects.conf`, scaffolds the project folder from the
-template, regenerates systemd + Caddy configs, and starts the service. Point the
-domain's DNS at the server, then open `https://<domain>/_/` (or
-`http://127.0.0.1:<port>/_/`) to create the PocketBase superuser.
+Hit **＋ New Project** — the wizard has three optional helpers on top of name and
+port (Locket prefills the first free port it finds):
 
-![New Project modal — name, port (a free port is suggested), optional domain](assets/screenshots/new-project.png)
+- **Check DNS** (with a domain) — resolves the domain and compares it with this
+  server's public IP, so a wrong or missing A record shows up *before* Caddy
+  fails to get a certificate. Informational only: you can still create first
+  and fix DNS later.
+- **Superuser (optional)** — email + password. Once provisioning succeeds,
+  Locket creates the PocketBase superuser with the official
+  `pocketbase superuser upsert` CLI, so `/_/` is ready to sign in to. Leave the
+  password blank and Locket generates a strong one for you.
+
+Without a domain the instance is served on its port only; with one, Locket also
+writes a Caddy site. Locket appends the project to `projects.conf`, scaffolds
+the project folder from the template, regenerates systemd + Caddy configs (each
+new instance gets its own random `PB_ENCRYPT_KEY`, also saved to
+`<pbhome>/<name>/.pb_encrypt_key` with mode 600 — existing instances always keep
+the key they already have), and starts the service.
+
+When it's done a **connect card** appears at the top of the dashboard: Admin UI
+link, API base URL, health endpoint, the superuser credentials (a generated
+password is shown **once** — Locket never stores it) and a copy-ready JavaScript
+SDK snippet. Dismiss it once you've saved what you need — the instance stays in
+the fleet. You can of course still open `https://<domain>/_/` (or
+`http://127.0.0.1:<port>/_/`) yourself.
+
+![New Project wizard — name, port, optional domain with DNS check, optional superuser](assets/screenshots/new-project.png)
+
+![Connect card — admin/API/health endpoints, superuser credentials, SDK snippet](assets/screenshots/connect-card.png)
 
 > **Caddy note:** New Project writes a Caddy site so the domain gets an https
 > subdomain. If Caddy isn't running, the project is still created and serves on

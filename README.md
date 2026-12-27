@@ -34,7 +34,8 @@ PocketBase, and it only works where PocketBase is already running.
 - **Status history** — a rolling sparkline of each instance's health
 - **Logs** — view `journalctl` logs per instance, with level filter + live follow
 - **Actions** — deploy (`git pull` + migrate + restart) and restart, one click
-- **Add project** — create a new instance from the dashboard (name, port, optional domain — the free port is suggested for you)
+- **Add project** — create a new instance from the dashboard: name, port (suggested for you), optional domain with a DNS pre-check, optional superuser created with the official `pocketbase superuser upsert` CLI (blank password is generated and shown once) — then a connect card with Admin/API links and a copy-ready SDK snippet
+- **Per-instance secrets** — each new instance gets its own random `PB_ENCRYPT_KEY`; existing keys are never rotated
 - **Deep-links** — jump straight into each instance's native admin (`/_/`)
 - **Access-key auth** — first-run setup, login, hashed keys, update checker, and a **Settings** panel to change the key and see server paths
 - **`locket init`** — bootstrap a bare server: official PocketBase release binary, starter `projects.conf`, project template, `pocketbase` user, backup dir

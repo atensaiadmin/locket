@@ -1,6 +1,7 @@
 package main
 
 import (
+	"crypto/rand"
 	"encoding/json"
 	"fmt"
 	"net"
@@ -16,6 +17,7 @@ import (
 var (
 	projectNameRe   = regexp.MustCompile(`^[a-z][a-z0-9-]{1,62}$`)
 	projectDomainRe = regexp.MustCompile(`^([a-z0-9-]+\.)+[a-z]{2,}$`)
+	projectEmailRe  = regexp.MustCompile(`^[^@\s]+@[^@\s]+\.[^@\s]+$`)
 )
 
 // createProjectReq is the JSON body for POST /api/projects.
@@ -23,6 +25,10 @@ type createProjectReq struct {
 	Name   string `json:"name"`
 	Port   string `json:"port"`
 	Domain string `json:"domain"`
+	// Optional: create the PocketBase superuser for this instance via
+	// `pocketbase superuser upsert`. A blank password means "generate one".
+	SuperuserEmail    string `json:"superuser_email"`
+	SuperuserPassword string `json:"superuser_password"`
 }
 
 // validateProjectInput sanity-checks the fields before anything touches disk.
@@ -97,10 +103,26 @@ func handleCreateProject(w http.ResponseWriter, r *http.Request) {
 	req.Name = strings.ToLower(strings.TrimSpace(req.Name))
 	req.Port = strings.TrimSpace(req.Port)
 	req.Domain = strings.ToLower(strings.TrimSpace(req.Domain))
+	req.SuperuserEmail = strings.ToLower(strings.TrimSpace(req.SuperuserEmail))
 
 	if err := validateProjectInput(req.Name, req.Port, req.Domain); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"error": err.Error()})
 		return
+	}
+
+	if req.SuperuserEmail != "" || req.SuperuserPassword != "" {
+		if req.SuperuserEmail == "" {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"error": "superuser email is required when setting a superuser password"})
+			return
+		}
+		if !projectEmailRe.MatchString(req.SuperuserEmail) {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"error": "invalid superuser email: " + req.SuperuserEmail})
+			return
+		}
+		if req.SuperuserPassword != "" && len(req.SuperuserPassword) < 8 {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"error": "superuser password must be at least 8 characters (leave it blank to generate one)"})
+			return
+		}
 	}
 
 	// Reject duplicates against the live projects.conf.
@@ -140,5 +162,85 @@ func handleCreateProject(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "output": string(out)})
+	resp := map[string]any{
+		"ok":     true,
+		"output": string(out),
+		"instance": map[string]string{
+			"name":   req.Name,
+			"port":   req.Port,
+			"domain": req.Domain,
+		},
+	}
+
+	// Optional: create the PocketBase superuser with the official CLI so /_/
+	// is ready to log in to. A blank password is generated and shown once in
+	// the connect card — Locket never stores it.
+	if req.SuperuserEmail != "" {
+		pw := req.SuperuserPassword
+		generated := false
+		if pw == "" {
+			pw = generatePassword(20)
+			generated = true
+		}
+		suOut, suErr := upsertSuperuser(req.Name, req.SuperuserEmail, pw)
+		resp["output"] = string(out) + "\n==> creating the superuser " + req.SuperuserEmail + " (pocketbase superuser upsert)\n" + suOut
+		if suErr != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]any{
+				"error": "the instance was created and is running, but creating the superuser failed: " +
+					suErr.Error() + " — retry with: " + superuserRetryHint(req.Name, req.SuperuserEmail),
+				"output": string(out) + suOut,
+			})
+			return
+		}
+		su := map[string]any{"email": req.SuperuserEmail, "generated": generated}
+		if generated {
+			su["password"] = pw // shown once in the connect card
+		}
+		resp["superuser"] = su
+	}
+	writeJSON(w, http.StatusOK, resp)
+}
+
+// upsertSuperuser creates (or updates) a PocketBase superuser via the official
+// CLI (`pocketbase superuser upsert`). It never touches PocketBase internals.
+func upsertSuperuser(name, email, password string) (string, error) {
+	pbBin := filepath.Join(*pbHome, "pocketbase")
+	dataDir := filepath.Join(*pbHome, name, "data")
+	args := []string{"superuser", "upsert", email, password, "--dir=" + dataDir}
+
+	// On a Linux server running as root, run as the pocketbase system user so
+	// the data files get the right owner (same as deploy.sh's migrate step).
+	var cmd *exec.Cmd
+	if os.Geteuid() == 0 {
+		if _, err := userLookup("pocketbase"); err == nil {
+			if sudo, err := exec.LookPath("sudo"); err == nil {
+				cmd = exec.Command(sudo, append([]string{"-u", "pocketbase", "--", pbBin}, args...)...)
+			} else if runuser, err := exec.LookPath("runuser"); err == nil {
+				cmd = exec.Command(runuser, append([]string{"-u", "pocketbase", "--", pbBin}, args...)...)
+			}
+		}
+	}
+	if cmd == nil {
+		cmd = exec.Command(pbBin, args...)
+	}
+	out, err := cmd.CombinedOutput()
+	return string(out), err
+}
+
+// superuserRetryHint is the manual command to retry a failed superuser upsert.
+func superuserRetryHint(name, email string) string {
+	return fmt.Sprintf("pocketbase superuser upsert %s '<password>' --dir=%s", email, filepath.Join(*pbHome, name, "data"))
+}
+
+// generatePassword returns n random characters from a URL/JS-safe alphabet.
+func generatePassword(n int) string {
+	const alphabet = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+	b := make([]byte, n)
+	if _, err := rand.Read(b); err != nil {
+		return ""
+	}
+	for i := range b {
+		b[i] = alphabet[int(b[i])%len(alphabet)]
+	}
+	return string(b)
 }

@@ -67,6 +67,7 @@ func main() {
 	http.HandleFunc("/api/history/", requireAuth(handleHistory))
 	http.HandleFunc("/api/projects", requireAuth(handleCreateProject))
 	http.HandleFunc("/api/projects/suggest-port", requireAuth(handleSuggestPort))
+	http.HandleFunc("/api/dns-check", requireAuth(handleDNSCheck))
 	http.HandleFunc("/api/update", requireAuth(handleUpdate))
 	http.HandleFunc("/api/settings", requireAuth(handleSettings))
 	http.HandleFunc("/api/auth/change-key", requireAuth(handleAuthChangeKey))

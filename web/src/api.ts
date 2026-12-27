@@ -139,26 +139,67 @@ export async function suggestPort(): Promise<string> {
   return String(data.port)
 }
 
+export interface CreatedInstance {
+  name: string
+  port: string
+  domain: string
+}
+
+export interface CreatedSuperuser {
+  email: string
+  generated: boolean
+  /** Present only when Locket generated the password — shown once, never stored. */
+  password?: string
+}
+
 export interface CreateProjectResult {
   ok: boolean
   output: string
+  instance?: CreatedInstance
+  superuser?: CreatedSuperuser
 }
 
 export async function createProject(
   name: string,
   port: string,
   domain: string,
+  superuserEmail = '',
+  superuserPassword = '',
 ): Promise<CreateProjectResult> {
   const res = await fetch('/api/projects', withAuth({
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name, port, domain }),
+    body: JSON.stringify({
+      name,
+      port,
+      domain,
+      superuser_email: superuserEmail,
+      superuser_password: superuserPassword,
+    }),
   }))
   if (!res.ok) {
     const body = await res.json().catch(() => ({}))
     const err = new Error(body?.error ?? `HTTP ${res.status}`) as Error & { output?: string }
     err.output = body?.output // attach the script's own output so the UI can show it
     throw err
+  }
+  return res.json()
+}
+
+export interface DNSCheckResult {
+  domain: string
+  resolves: boolean
+  matches_server: boolean
+  addresses: string[]
+  server_ip: string
+  error?: string
+}
+
+export async function dnsCheck(domain: string): Promise<DNSCheckResult> {
+  const res = await fetch(`/api/dns-check?domain=${encodeURIComponent(domain)}`, withAuth())
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw new Error(body?.error ?? `HTTP ${res.status}`)
   }
   return res.json()
 }

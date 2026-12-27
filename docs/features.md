@@ -21,7 +21,9 @@ all. Locket fills that gap: a beautiful, self-hosted dashboard for managing
 - **Logs** — `journalctl` per instance, with level filter + live follow
 - **Deploy / Restart** — one-click per project (wraps `deploy.sh` / systemd)
 - **One-click update** — the version banner's *Update now* runs the updater on the server and reloads when the new version is up
-- **Add project** — create a new instance from the dashboard (name, port, optional domain; free port suggested)
+- **New Project wizard** — create an instance from the dashboard: name, port (a free port is suggested) and an optional domain with a **DNS pre-check** (does that hostname already point at this server?). An optional **superuser** is created right after provisioning with the official `pocketbase superuser upsert` CLI — leave the password blank and Locket generates a strong one for you
+- **Per-instance secrets** — every new instance gets its own random `PB_ENCRYPT_KEY` (mode-600 key file); existing instances keep their key when configs are regenerated
+- **Connect card** — once a project is live: Admin UI / API / health links, superuser credentials (a generated password is shown once, never stored) and a copy-ready JavaScript SDK snippet
 - **Deep-links** — jump straight into each instance's native admin (`/_/`)
 - **Access-key auth** — first-run setup + login, hashed keys, update checker
 - **Settings** — change your access key, see server paths, copy the update command
@@ -54,11 +56,13 @@ for app authors and operators:
 
 ## Screenshots
 
+![Connect card — endpoints, superuser credentials and SDK snippet for a freshly created instance](assets/screenshots/connect-card.png)
+
 ![Logs drawer — per-instance journal output with level filter, line count, follow, copy and refresh](assets/screenshots/logs-drawer.png)
 
 ![Settings — change access key, server paths, copyable update command, docs links](assets/screenshots/settings.png)
 
 ## Status
 
-v0.7.0 — active development. See the [README](https://github.com/atensaiadmin/locket/blob/main/README.md) and
+v0.7.1 — active development. See the [README](https://github.com/atensaiadmin/locket/blob/main/README.md) and
 [CHANGELOG](https://github.com/atensaiadmin/locket/blob/main/CHANGELOG.md) for the current feature set.

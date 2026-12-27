@@ -21,6 +21,13 @@ CADDYFILE="$CADDY_DIR/Caddyfile"
 [ -f "$CONF" ] || { echo "Missing $CONF"; exit 1; }
 mkdir -p "$SITES_DIR"
 
+# Keep a copy of the current units so per-instance values (like the existing
+# PB_ENCRYPT_KEY) survive a regeneration — we must never rotate the key of an
+# instance that already has data encrypted with it.
+OLD_UNITS="$(mktemp -d)"
+cp "$SYSTEMD_DIR"/pocketbase-*.service "$OLD_UNITS"/ 2>/dev/null || true
+trap 'rm -rf "$OLD_UNITS"' EXIT
+
 rm -f "$SYSTEMD_DIR"/pocketbase-*.service
 
 # Collect projects: skip blank lines and comments
@@ -28,6 +35,28 @@ grep -Ev '^\s*(#|$)' "$CONF" | while read -r name port domain; do
   [ -n "$name" ] || continue
 
   unit="$SYSTEMD_DIR/pocketbase-$name.service"
+
+  # PB_ENCRYPT_KEY: keep the value an existing unit already has (never rotate
+  # a key that may have encrypted data); otherwise reuse the instance's key
+  # file, or generate a fresh random key for a new instance.
+  enc_key=""
+  if [ -f "$OLD_UNITS/pocketbase-$name.service" ]; then
+    enc_key="$(sed -n 's/^Environment=PB_ENCRYPT_KEY=//p' "$OLD_UNITS/pocketbase-$name.service" | head -1)"
+  fi
+  if [ -z "$enc_key" ]; then
+    keyfile="$PB_HOME/$name/.pb_encrypt_key"
+    if [ -s "$keyfile" ]; then
+      enc_key="$(head -1 "$keyfile")"
+    else
+      enc_key="$(head -c 32 /dev/urandom | base64 | tr -d '/+=' | head -c 43)"
+      (umask 077; printf '%s\n' "$enc_key" > "$keyfile")
+      echo "  generated a unique PB_ENCRYPT_KEY for $name ($keyfile)"
+    fi
+  fi
+  if [ "$enc_key" = "CHANGE_ME_to_a_long_random_string" ]; then
+    echo "  NOTE: $name keeps its existing placeholder PB_ENCRYPT_KEY — rotate it while the instance is stopped"
+  fi
+
   cat > "$unit" <<EOF
 [Unit]
 Description=PocketBase instance: $name
@@ -46,8 +75,8 @@ ExecStart=$PB_HOME/pocketbase serve \\
   --publicDir=$PB_HOME/$name/pb_public
 Restart=on-failure
 RestartSec=5
-# Set a real secret (32+ chars) — encrypts sensitive records in SQLite
-Environment=PB_ENCRYPT_KEY=CHANGE_ME_to_a_long_random_string
+# PB_ENCRYPT_KEY encrypts sensitive records in SQLite — unique per instance
+Environment=PB_ENCRYPT_KEY=$enc_key
 
 [Install]
 WantedBy=multi-user.target
