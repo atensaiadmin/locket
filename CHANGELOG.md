@@ -3,6 +3,19 @@
 All notable changes to Locket. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [0.6.9] — 2026-12-27
+
+### Fixed
+- **PocketBase version shown correctly** — `pocketbase --version` prints
+  `pocketbase version 0.39.10`, which the dashboard (which prepends `v`) and
+  `locket check` rendered as `vpocketbase version 0.39.10`. The version is now
+  normalised to `0.39.10` (dashboard: `v0.39.10`).
+- **`locket check` recognises a key configured in the systemd unit** — it
+  reported "access key: not set yet" when `LOCKET_TOKEN` lived in
+  `locket.service` (or a drop-in), because the CLI doesn't inherit the
+  service's environment. It now reports "set via LOCKET_TOKEN in the systemd
+  unit".
+
 ## [0.6.8] — 2026-12-27
 
 **CI: vet, tests, build and docs checks on every push / pull request.**

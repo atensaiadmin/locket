@@ -116,6 +116,8 @@ func runCheck(args []string, out io.Writer) int {
 		status(true, "access key", "set via the LOCKET_TOKEN environment variable")
 	case keyIsSet():
 		status(true, "access key", "set (stored hashed in %s)", *authFile)
+	case unitHasLockToken():
+		status(true, "access key", "set via LOCKET_TOKEN in the systemd unit (locket.service)")
 	default:
 		note("access key", "not set yet — the first visit asks you to create one")
 	}
@@ -150,6 +152,20 @@ func runCheck(args []string, out io.Writer) int {
 	}
 	line("Looks good.")
 	return 0
+}
+
+// unitHasLockToken reports whether LOCKET_TOKEN is configured in the locket
+// systemd unit (or a drop-in). `locket check` runs outside the service and so
+// doesn't inherit its Environment= values.
+func unitHasLockToken() bool {
+	files, _ := filepath.Glob("/etc/systemd/system/locket.service.d/*.conf")
+	files = append(files, "/etc/systemd/system/locket.service")
+	for _, f := range files {
+		if b, err := os.ReadFile(f); err == nil && strings.Contains(string(b), "Environment=LOCKET_TOKEN=") {
+			return true
+		}
+	}
+	return false
 }
 
 func isDir(path string) bool {

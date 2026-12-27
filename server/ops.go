@@ -40,8 +40,18 @@ func pocketBaseVersion() string {
 	if err != nil {
 		return ""
 	}
-	cachedVersion = strings.TrimSpace(string(out))
+	cachedVersion = normalizePBVersion(string(out))
 	return cachedVersion
+}
+
+// normalizePBVersion turns `pocketbase --version` output into a bare version:
+// "pocketbase version 0.39.10" → "0.39.10" (older builds print just "0.22.0").
+func normalizePBVersion(out string) string {
+	fields := strings.Fields(out)
+	if len(fields) == 0 {
+		return ""
+	}
+	return strings.TrimPrefix(fields[len(fields)-1], "v")
 }
 
 // instanceUptime returns seconds since the systemd unit started (0 if unknown).
