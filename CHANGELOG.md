@@ -3,6 +3,44 @@
 All notable changes to Locket. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [0.7.4] — 2026-12-27
+
+**PocketBase binary upgrades — official release, canary instance, automatic rollback.**
+
+### Added
+- **Update detection** — `GET /api/pocketbase/version` compares the installed
+  binary (`pocketbase --version`) with the latest official PocketBase release
+  (GitHub releases API, cached 30 min). When newer, the dashboard shows a
+  banner: *PocketBase vX is available — your instances run vY* with **Upgrade…**
+  and a release-notes link.
+- **Upgrade dialog** with a live log, driven by
+  `POST /api/pocketbase/upgrade` (`{"version":"0.40.6"}`, empty = latest) and
+  `GET /api/pocketbase/upgrade` (job status + log, polled by the UI). One job at
+  a time; version format validated; refuses the already-installed version.
+- **Upgrade orchestration** (`runPBUpgrade`):
+  1. download the **official** PocketBase release zip and verify the binary
+     reports the target version (`--version`) — abort before touching anything
+     if not
+  2. take a **pre-upgrade backup** of every responding instance through
+     PocketBase's own backup API (best effort — unreachable instances are noted)
+  3. stop every systemd unit and wait for the ports to close
+  4. swap the shared binary — previous kept as `<pbhome>/pocketbase.prev`
+  5. **canary**: start one instance first and wait for `/api/health`
+  6. start the rest and wait until every instance is healthy
+  7. on any failure (start error, canary or later instance unhealthy): stop all,
+     put `pocketbase.prev` back, restart everything and re-check health —
+     automatic rollback, nothing lost
+- Demo mode reports no PocketBase update (never phones home).
+- Tests: success order (all stopped → canary started first → rest), canary
+  failure → rollback, later-instance failure → rollback, download failure /
+  wrong binary version leave the binary untouched, handler validation
+  (invalid/same version, conflict while running, demo), version-info edges.
+
+### Changed
+- Docs: Quick start "Upgrading PocketBase" section, Features/README bullets,
+  upgrade-log screenshot; `waitHealthy` is now a package var (tests).
+- `locket` now caches the latest PocketBase release lookup for 30 minutes.
+
 ## [0.7.3] — 2026-12-27
 
 **Real backups — PocketBase's own backup system, from the dashboard.**

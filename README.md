@@ -37,6 +37,7 @@ PocketBase, and it only works where PocketBase is already running.
 - **Add project** — create a new instance from the dashboard: name, port (suggested for you), optional domain with a DNS pre-check, optional superuser created with the official `pocketbase superuser upsert` CLI (blank password is generated and shown once) — then a connect card with Admin/API links and a copy-ready SDK snippet
 - **Starter schemas** — optional blueprints applied as plain `pb_migrations` on first boot: **Waitlist** (public signup capture), **Notes** (private), **SaaS base** (users + owner-scoped organizations and projects)
 - **Backups** — PocketBase's own backup system from the dashboard: backup now, cron schedule + retention (PocketBase runs it), download and restore with a safety snapshot and automatic rollback — never a tar of a live `data.db`
+- **PocketBase upgrades** — banner when a newer official release exists; one click: verify the official binary, pre-upgrade backups, swap with `pocketbase.prev` kept, canary one instance, restart the rest, automatic rollback on health failure
 - **Per-instance secrets** — each new instance gets its own random `PB_ENCRYPT_KEY`; existing keys are never rotated
 - **Deep-links** — jump straight into each instance's native admin (`/_/`)
 - **Access-key auth** — first-run setup, login, hashed keys, update checker, and a **Settings** panel to change the key and see server paths

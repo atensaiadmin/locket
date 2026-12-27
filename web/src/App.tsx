@@ -7,12 +7,14 @@ import {
   startUpdate,
   fetchAuthStatus,
   fetchSettings,
+  fetchPocketBaseVersion,
   storeKey,
   clearStoredKey,
   type Instance,
   type HealthPoint,
   type VersionInfo,
   type CreateProjectResult,
+  type PocketBaseVersionInfo,
 } from './api'
 import { Button } from './components/Button'
 import { StatusDot } from './components/StatusDot'
@@ -22,6 +24,7 @@ import { Sparkline } from './components/Sparkline'
 import { NewProjectModal } from './components/NewProjectModal'
 import { ConnectCard } from './components/ConnectCard'
 import { BackupsModal } from './components/BackupsModal'
+import { PocketBaseUpgradeModal } from './components/PocketBaseUpgradeModal'
 import { SettingsModal } from './components/SettingsModal'
 import locketIcon from './assets/icon2.svg'
 
@@ -74,6 +77,8 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [connectInfo, setConnectInfo] = useState<CreateProjectResult | null>(null)
   const [backupsFor, setBackupsFor] = useState<string | null>(null)
+  const [pbVersion, setPbVersion] = useState<PocketBaseVersionInfo | null>(null)
+  const [pbUpgradeOpen, setPbUpgradeOpen] = useState(false)
   const [demo, setDemo] = useState(false)
   const [version, setVersion] = useState<VersionInfo | null>(null)
   const [auth, setAuth] = useState<'loading' | 'setup' | 'login' | 'ready'>('loading')
@@ -117,6 +122,7 @@ export default function App() {
 
   const loadVersion = () => fetchVersion().then(setVersion).catch(() => {})
   const loadSettings = () => fetchSettings().then((s) => setDemo(!!s.demo)).catch(() => {})
+  const loadPBVersion = () => fetchPocketBaseVersion().then(setPbVersion).catch(() => {})
 
   // One-click update: ask the server to run update.sh, then wait for Locket to
   // come back with a new version and reload the page.
@@ -169,6 +175,7 @@ export default function App() {
           await load()
           loadVersion()
           loadSettings()
+          loadPBVersion()
         } else {
           setAuth('login')
         }
@@ -207,6 +214,7 @@ export default function App() {
     await load()
     loadVersion()
     loadSettings()
+    loadPBVersion()
   }
 
   const logout = () => {
@@ -328,6 +336,30 @@ export default function App() {
               </a>
               {updateMsg && <span className="text-xs text-amber-700">{updateMsg}</span>}
               {updateError && <span className="text-xs text-rose-700">{updateError}</span>}
+            </div>
+          </div>
+        )}
+        {pbVersion?.update_available && (
+          <div className="border-t border-sky-200 bg-sky-50 px-6 py-2 text-sm text-sky-900">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1">
+              <span>
+                ⬆ PocketBase <strong>v{pbVersion.latest}</strong> is available — your instances run v
+                {pbVersion.installed}.
+              </span>
+              <button
+                onClick={() => setPbUpgradeOpen(true)}
+                className="rounded-md border border-sky-300 bg-sky-100 px-2.5 py-1 text-xs font-semibold text-sky-900 transition-colors hover:bg-sky-200"
+              >
+                Upgrade…
+              </button>
+              <a
+                href="https://github.com/pocketbase/pocketbase/releases"
+                target="_blank"
+                rel="noreferrer"
+                className="text-xs font-medium underline underline-offset-2 hover:text-sky-950"
+              >
+                Release notes
+              </a>
             </div>
           </div>
         )}
@@ -503,6 +535,17 @@ export default function App() {
       </main>
 
       {logsFor && <LogsDrawer name={logsFor} onClose={() => setLogsFor(null)} />}
+      {pbUpgradeOpen && pbVersion && (
+        <PocketBaseUpgradeModal
+          info={pbVersion}
+          instances={instances.map((i) => ({ name: i.name, port: i.port }))}
+          onClose={() => setPbUpgradeOpen(false)}
+          onDone={() => {
+            loadPBVersion()
+            void load()
+          }}
+        />
+      )}
       {backupsFor && (
         <BackupsModal
           name={backupsFor}

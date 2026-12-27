@@ -397,3 +397,53 @@ export async function downloadBackup(name: string, key: string): Promise<void> {
   document.body.removeChild(a)
   setTimeout(() => URL.revokeObjectURL(url), 5000)
 }
+
+// ---- PocketBase binary version / upgrade ----------------------------------
+
+export interface PocketBaseVersionInfo {
+  installed: string
+  latest: string
+  update_available: boolean
+  error?: string
+}
+
+export interface PBUpgradeJob {
+  from: string
+  to: string
+  running: boolean
+  done: boolean
+  ok: boolean
+  error?: string
+  log: string[]
+  instances?: string[]
+  started_at?: string
+  finished_at?: string
+}
+
+export async function fetchPocketBaseVersion(): Promise<PocketBaseVersionInfo> {
+  const res = await fetch('/api/pocketbase/version', withAuth())
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return res.json()
+}
+
+export async function startPocketBaseUpgrade(version: string): Promise<PBUpgradeJob> {
+  const res = await fetch(
+    '/api/pocketbase/upgrade',
+    withAuth({
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ version }),
+    }),
+  )
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw new Error(body?.error ?? `HTTP ${res.status}`)
+  }
+  return res.json()
+}
+
+export async function fetchPocketBaseUpgrade(): Promise<PBUpgradeJob> {
+  const res = await fetch('/api/pocketbase/upgrade', withAuth())
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return res.json()
+}

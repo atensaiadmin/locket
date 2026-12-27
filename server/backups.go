@@ -623,7 +623,9 @@ func waitPortClosed(port string, timeout time.Duration) error {
 	}
 }
 
-func waitHealthy(p Project, timeout time.Duration) error {
+// waitHealthy polls /api/health until the instance is up (a package var so
+// tests can stub it).
+var waitHealthy = func(p Project, timeout time.Duration) error {
 	deadline := time.Now().Add(timeout)
 	var last string
 	for {

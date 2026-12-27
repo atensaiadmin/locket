@@ -168,6 +168,31 @@ Every instance card has a **Backups** button:
 > `pocketbase superuser upsert`. Its random password is stored root-only in
 > `<pbhome>/<name>/.locket-backup.json` and never shown.
 
+## Upgrading PocketBase
+
+When a newer **official PocketBase release** exists, a blue banner appears under
+the header: *PocketBase vX is available — your instances run vY*, with an
+**Upgrade…** button. The dialog shows exactly what will happen, then runs it
+with a live log:
+
+1. download the official PocketBase release from GitHub and verify the binary
+   (`--version`) — never a patched build
+2. take a **pre-upgrade backup** of every responding instance (PocketBase's own
+   backup API)
+3. stop all instances and swap the shared binary — the previous one is kept as
+   `<pbhome>/pocketbase.prev`
+4. **canary**: start ONE instance first and wait until it reports healthy
+5. start the remaining instances and wait until every one is healthy
+6. if anything fails: the previous binary is put back and everything is
+   restarted — **automatic rollback**
+
+![Upgrade log — official binary verified, pre-upgrade backups, canary instance, all instances healthy on the new version](assets/screenshots/pb-upgrade.png)
+
+> Nothing is upgraded automatically and the banner only appears when a newer
+> release exists. The same flow is available over the API:
+> `POST /api/pocketbase/upgrade` with `{"version":"0.40.6"}` (any version laid
+> out as `X.Y.Z`), then poll `GET /api/pocketbase/upgrade` for the log.
+
 ## Updating
 
 On the server:
