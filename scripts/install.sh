@@ -280,13 +280,19 @@ echo ""
 echo "============================================================================"
 echo " Locket is installed"
 echo "============================================================================"
+case "$ADDR" in
+  127.0.0.1:*|localhost:*|\[::1\]:*) BOUND_LOOPBACK=1 ;;
+  *) BOUND_LOOPBACK=0 ;;
+esac
 if [ -n "$DOMAIN" ]; then
   echo "  Dashboard:   https://$DOMAIN"
-else
+elif [ "$BOUND_LOOPBACK" = 1 ]; then
   echo "  Dashboard:   $LOCAL_URL  (loopback only — not reachable from the internet)"
   echo "  From a laptop, tunnel in first:"
   echo "      ssh -L ${LOCAL_PORT}:127.0.0.1:${LOCAL_PORT} root@<this-server>"
   echo "      then open http://127.0.0.1:${LOCAL_PORT}"
+else
+  echo "  Dashboard:   http://<this-server>:${LOCAL_PORT}  (bound on all interfaces — put a domain + HTTPS in front)"
 fi
 if [ -n "$TOKEN" ]; then
   if [ -n "$GENERATED_TOKEN" ]; then

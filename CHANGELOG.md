@@ -3,6 +3,15 @@
 All notable changes to Locket. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [0.6.10] — 2026-12-27
+
+### Fixed
+- **Installer summary no longer claims "loopback only" when the address binds
+  all interfaces** — when `--addr` is `:8090` (or another public bind, e.g.
+  preserved from an older unit), the next-steps block now says "bound on all
+  interfaces — put a domain + HTTPS in front" instead of suggesting an SSH
+  tunnel. Loopback binds keep the tunnel instructions.
+
 ## [0.6.9] — 2026-12-27
 
 ### Fixed
