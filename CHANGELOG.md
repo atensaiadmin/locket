@@ -3,6 +3,18 @@
 All notable changes to Locket. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [0.6.7] — 2026-12-27
+
+**Docs: fresh screenshots across the dashboard docs.**
+
+### Changed
+- Refreshed the hero / README dashboard screenshot (current UI: checked
+  timestamp, Docs + Settings, demo badge, a down instance with its reason and
+  history dips).
+- New screenshots in `docs/assets/screenshots/` — logs drawer, New Project
+  modal (optional domain + suggested port), update banner (`Update now`), and
+  Settings — embedded in the Quick start and Features pages.
+
 ## [0.6.6] — 2026-12-27
 
 **Demo mode: try the dashboard without PocketBase or systemd.**

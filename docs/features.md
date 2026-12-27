@@ -38,6 +38,12 @@ all. Locket fills that gap: a beautiful, self-hosted dashboard for managing
 > *"PocketBase is Supabase in your pocket — it's yours, walk with it. Locket is
 > the beautiful case you put it in."*
 
+## Screenshots
+
+![Logs drawer — per-instance journal output with level filter, line count, follow, copy and refresh](assets/screenshots/logs-drawer.png)
+
+![Settings — change access key, server paths, copyable update command, docs links](assets/screenshots/settings.png)
+
 ## Status
 
 v0.5.4 — active development. See the [README](https://github.com/atensaiadmin/locket/blob/main/README.md) and

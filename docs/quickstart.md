@@ -86,6 +86,8 @@ template, regenerates systemd + Caddy configs, and starts the service. Point the
 domain's DNS at the server, then open `https://<domain>/_/` (or
 `http://127.0.0.1:<port>/_/`) to create the PocketBase superuser.
 
+![New Project modal — name, port (a free port is suggested), optional domain](assets/screenshots/new-project.png)
+
 > **Caddy note:** New Project writes a Caddy site so the domain gets an https
 > subdomain. If Caddy isn't running, the project is still created and serves on
 > its port (no https subdomain) — Locket warns instead of failing.
@@ -109,6 +111,8 @@ Or from the dashboard: when a newer release exists, the amber banner shows
 **Update now**. It starts the same updater on the server (in a transient
 systemd unit so the restart doesn't kill it), then the page reloads once the
 new version answers. The updater's output goes to `/opt/locket/update.log`.
+
+![Update banner with the Update now button](assets/screenshots/update-banner.png)
 
 ## Verify it works
 

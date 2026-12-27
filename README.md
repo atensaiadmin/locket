@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/dashboard.png" alt="Locket dashboard — three healthy PocketBase instances with uptime, disk usage, status history, and Logs / Restart / Deploy buttons" width="900" />
+  <img src="docs/assets/dashboard.png" alt="Locket dashboard — healthy PocketBase instances plus one down with its reason, uptime, disk, backups, status history, and Logs / Restart / Deploy buttons (demo mode)" width="900" />
 </p>
 
 **Locket** is a self-hosted control plane / fleet dashboard for PocketBase.
