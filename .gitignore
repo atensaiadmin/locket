@@ -2,7 +2,8 @@
 locket
 web/node_modules/
 web/dist/
-server/static/
+server/static/*
+!server/static/.gitkeep
 dist/
 
 # Dev wiki — private, developer-only notes. NOT part of the public repo.

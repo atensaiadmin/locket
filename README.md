@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://github.com/atensaiadmin/locket/releases"><img alt="Release" src="https://img.shields.io/github/v/release/atensaiadmin/locket?style=flat-square" /></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green?style=flat-square" /></a>
-  <a href="https://github.com/atensaiadmin/locket/actions"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/atensaiadmin/locket/release.yml?style=flat-square" /></a>
+  <a href="https://github.com/atensaiadmin/locket/actions"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/atensaiadmin/locket/ci.yml?style=flat-square" /></a>
 </p>
 
 <p align="center">
@@ -114,6 +114,25 @@ version is up (log: `/opt/locket/update.log`).
 - [Features](docs/features.md)
 - [Quick start](docs/quickstart.md)
 - [Troubleshooting](docs/troubleshooting.md) — common fixes (forgotten access key, empty dashboard, down instances, Caddy/HTTPS, updates)
+
+## Development
+
+```bash
+# frontend (React + Vite) → web/dist
+cd web && npm install && npm run build
+
+# Go tests
+cd server && go test ./...
+
+# single binary with the UI embedded → ./locket
+./build.sh
+
+# try it with a seeded sample fleet (no PocketBase needed)
+./locket --demo
+```
+
+CI runs `go vet`, `go test`, the web build, `mkdocs build --strict` and a
+`bash -n` pass over `scripts/` on every push to `main` and every pull request.
 
 ## Credits
 

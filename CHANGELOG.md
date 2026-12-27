@@ -3,6 +3,22 @@
 All notable changes to Locket. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [0.6.8] — 2026-12-27
+
+**CI: vet, tests, build and docs checks on every push / pull request.**
+
+### Added
+- `.github/workflows/ci.yml` — Go job (`go vet ./...`, `go test ./...`), web job
+  (`npm ci`, `npm run build`) and a docs/scripts job (`mkdocs build --strict`
+  plus `bash -n scripts/*.sh`); runs on pushes to `main` and on pull requests.
+- `server/static/.gitkeep` so the Go embed pattern resolves on a fresh checkout
+  and `go vet` / `go test` work before the web build.
+- README: CI badge now points at the CI workflow, plus a short Development
+  section (tests, build script, `--demo`).
+
+### Changed
+- `.gitignore`: ignore `server/static/*` with a `.gitkeep` exception.
+
 ## [0.6.7] — 2026-12-27
 
 **Docs: fresh screenshots across the dashboard docs.**
