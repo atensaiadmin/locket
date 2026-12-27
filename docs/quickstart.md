@@ -143,6 +143,31 @@ the fleet. You can of course still open `https://<domain>/_/` (or
 > subdomain. If Caddy isn't running, the project is still created and serves on
 > its port (no https subdomain) — Locket warns instead of failing.
 
+## Backups
+
+Every instance card has a **Backups** button:
+
+- **Backup now** — asks PocketBase to create a backup with its own backup system:
+  a consistent snapshot zip in `<pbhome>/<name>/data/backups/`. Locket never
+  tars a live `data.db`.
+- **Scheduled backups** — pick a preset (Hourly / Every 6h / Daily 03:00 /
+  Weekly) or type any 5-field cron, set *Keep last*, and Save. Locket stores it
+  in PocketBase's own backups settings (`backups.cron` + `backups.cronMaxKeep`),
+  so PocketBase runs the schedule itself — no external cron.
+- **Download / Restore** — download any archive through Locket, or restore it:
+  Locket first takes a **safety backup of the current state**, stops the
+  instance, swaps the archive's database files into the (stopped) data dir,
+  clears stale SQLite WAL files, starts the instance and waits for a health
+  check — **rolling back automatically** if it doesn't come up. Undo a restore
+  by restoring the safety backup.
+
+![Backups modal — backup now, schedule, list with download and restore](assets/screenshots/backups.png)
+
+> Locket talks to each instance's official backup API with a dedicated
+> superuser (`locket-backup@<name>.local`) that it creates on first use with
+> `pocketbase superuser upsert`. Its random password is stored root-only in
+> `<pbhome>/<name>/.locket-backup.json` and never shown.
+
 ## Updating
 
 On the server:

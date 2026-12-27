@@ -23,6 +23,7 @@ all. Locket fills that gap: a beautiful, self-hosted dashboard for managing
 - **One-click update** — the version banner's *Update now* runs the updater on the server and reloads when the new version is up
 - **New Project wizard** — create an instance from the dashboard: name, port (a free port is suggested) and an optional domain with a **DNS pre-check** (does that hostname already point at this server?). An optional **superuser** is created right after provisioning with the official `pocketbase superuser upsert` CLI — leave the password blank and Locket generates a strong one for you
 - **Starter schemas** — pick a blueprint in the wizard and its collections exist the moment the instance boots: **Waitlist** (public signup capture, admin-only reads), **Notes** (private, superuser only) or **SaaS base** (users + owner-scoped organizations and projects). They are plain `pb_migrations` files PocketBase applies itself — edit them in Admin UI → Collections, or add your own template folder to `<pbhome>/schema-templates/`
+- **Backups** — PocketBase's own backup system, from the dashboard: **Backup now**, a **cron schedule + retention** (saved into PocketBase's backups settings — PocketBase runs it itself), and **download / restore** of any archive. Locket never tars a live `data.db`; a restore takes a safety backup first, stops the instance, swaps the archive's database files in, clears stale SQLite WAL files, starts and health-checks — rolling back automatically if it doesn't come up. Talks to the instance's official backup API through a dedicated `locket-backup@<name>.local` superuser created with `pocketbase superuser upsert`
 - **Per-instance secrets** — every new instance gets its own random `PB_ENCRYPT_KEY` (mode-600 key file); existing instances keep their key when configs are regenerated
 - **Connect card** — once a project is live: Admin UI / API / health links, superuser credentials (a generated password is shown once, never stored) and a copy-ready JavaScript SDK snippet
 - **Deep-links** — jump straight into each instance's native admin (`/_/`)
@@ -57,6 +58,8 @@ for app authors and operators:
 
 ## Screenshots
 
+![Backups modal — backup now, cron schedule + retention, list with download/restore](assets/screenshots/backups.png)
+
 ![Connect card — endpoints, superuser credentials and SDK snippet for a freshly created instance](assets/screenshots/connect-card.png)
 
 ![Logs drawer — per-instance journal output with level filter, line count, follow, copy and refresh](assets/screenshots/logs-drawer.png)
@@ -65,5 +68,5 @@ for app authors and operators:
 
 ## Status
 
-v0.7.2 — active development. See the [README](https://github.com/atensaiadmin/locket/blob/main/README.md) and
+v0.7.3 — active development. See the [README](https://github.com/atensaiadmin/locket/blob/main/README.md) and
 [CHANGELOG](https://github.com/atensaiadmin/locket/blob/main/CHANGELOG.md) for the current feature set.

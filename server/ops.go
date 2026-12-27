@@ -95,20 +95,25 @@ func instanceDisk(p Project) (int64, bool) {
 	return kb * 1024, true
 }
 
-// backupStatus finds the newest tarball for this instance in the backup dir.
+// backupStatus finds the newest backup for this instance and how many exist.
+// PocketBase's own archives (<pbhome>/<name>/data/backups/*.zip, written by its
+// backup system) come first; legacy `<name>_*.tar.gz` tarballs in backupDir
+// are still counted for older servers.
 func backupStatus(p Project) (last string, count int) {
-	matches, err := filepath.Glob(filepath.Join(backupDir, p.Name+"_*.tar.gz"))
-	if err != nil || len(matches) == 0 {
-		return "", 0
-	}
 	var newest time.Time
 	var newestPath string
-	for _, m := range matches {
-		if fi, err := os.Stat(m); err == nil {
-			count++
-			if fi.ModTime().After(newest) {
-				newest = fi.ModTime()
-				newestPath = m
+	for _, pattern := range []string{
+		filepath.Join(instanceBackupsDir(p), "*.zip"),
+		filepath.Join(backupDir, p.Name+"_*.tar.gz"),
+	} {
+		matches, _ := filepath.Glob(pattern)
+		for _, m := range matches {
+			if fi, err := os.Stat(m); err == nil {
+				count++
+				if fi.ModTime().After(newest) {
+					newest = fi.ModTime()
+					newestPath = m
+				}
 			}
 		}
 	}

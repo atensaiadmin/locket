@@ -295,3 +295,105 @@ export async function fetchVersion(): Promise<VersionInfo> {
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return res.json()
 }
+
+// ---- backups ---------------------------------------------------------------
+
+export interface Backup {
+  key: string
+  size: number
+  modified: string
+}
+
+export interface BackupSchedule {
+  cron: string
+  cronMaxKeep: number
+}
+
+export interface BackupsInfo {
+  available: boolean
+  message?: string
+  backups: Backup[]
+  schedule: BackupSchedule
+  dir?: string
+}
+
+export interface CreateBackupResult {
+  ok: boolean
+  output: string
+  backup: Backup
+  message?: string
+}
+
+export async function fetchBackups(name: string): Promise<BackupsInfo> {
+  const res = await fetch(`/api/instances/${name}/backups`, withAuth())
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw new Error(body?.error ?? `HTTP ${res.status}`)
+  }
+  return res.json()
+}
+
+export async function createBackup(name: string): Promise<CreateBackupResult> {
+  const res = await fetch(`/api/instances/${name}/backups`, withAuth({ method: 'POST' }))
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw new Error(body?.error ?? `HTTP ${res.status}`)
+  }
+  return res.json()
+}
+
+export async function setBackupSchedule(
+  name: string,
+  cron: string,
+  cronMaxKeep: number,
+): Promise<{ schedule: BackupSchedule; message: string }> {
+  const res = await fetch(
+    `/api/instances/${name}/backups/schedule`,
+    withAuth({
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ cron, cronMaxKeep }),
+    }),
+  )
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw new Error(body?.error ?? `HTTP ${res.status}`)
+  }
+  return res.json()
+}
+
+export async function restoreBackup(name: string, key: string): Promise<string> {
+  const res = await fetch(
+    `/api/instances/${name}/backups/${encodeURIComponent(key)}/restore`,
+    withAuth({ method: 'POST' }),
+  )
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    const err = new Error(body?.error ?? `HTTP ${res.status}`) as Error & { output?: string }
+    err.output = body?.output
+    throw err
+  }
+  const data = await res.json()
+  return data.output ?? ''
+}
+
+// Download goes through Locket (Bearer auth header), then saves the zip.
+export async function downloadBackup(name: string, key: string): Promise<void> {
+  const res = await fetch(
+    `/api/instances/${name}/backups/${encodeURIComponent(key)}/download`,
+    withAuth(),
+  )
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw new Error(body?.error ?? `HTTP ${res.status}`)
+  }
+  const blob = await res.blob()
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = key
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+  setTimeout(() => URL.revokeObjectURL(url), 5000)
+}

@@ -156,7 +156,7 @@ func handleHistory(w http.ResponseWriter, r *http.Request) {
 // handleInstanceAction: /api/instances/<name>/logs (GET) | <name>/<action> (POST: deploy | restart)
 func handleInstanceAction(w http.ResponseWriter, r *http.Request) {
 	parts := strings.Split(strings.TrimPrefix(r.URL.Path, "/api/instances/"), "/")
-	if len(parts) != 2 || parts[0] == "" || parts[1] == "" {
+	if len(parts) < 2 || parts[0] == "" || parts[1] == "" {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "expected /api/instances/<name>/logs or /api/instances/<name>/<action>"})
 		return
 	}
@@ -173,8 +173,15 @@ func handleInstanceAction(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if _, ok := findProject(projects, name); !ok {
+	proj, ok := findProject(projects, name)
+	if !ok {
 		writeJSON(w, http.StatusNotFound, map[string]any{"error": "unknown project: " + name})
+		return
+	}
+
+	// /api/instances/<name>/backups[/<key>/<download|restore>|/schedule]
+	if action == "backups" {
+		handleInstanceBackups(w, r, proj, parts[2:])
 		return
 	}
 

@@ -21,6 +21,7 @@ import { AuthGate } from './components/AuthGate'
 import { Sparkline } from './components/Sparkline'
 import { NewProjectModal } from './components/NewProjectModal'
 import { ConnectCard } from './components/ConnectCard'
+import { BackupsModal } from './components/BackupsModal'
 import { SettingsModal } from './components/SettingsModal'
 import locketIcon from './assets/icon2.svg'
 
@@ -72,6 +73,7 @@ export default function App() {
   const [creating, setCreating] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [connectInfo, setConnectInfo] = useState<CreateProjectResult | null>(null)
+  const [backupsFor, setBackupsFor] = useState<string | null>(null)
   const [demo, setDemo] = useState(false)
   const [version, setVersion] = useState<VersionInfo | null>(null)
   const [auth, setAuth] = useState<'loading' | 'setup' | 'login' | 'ready'>('loading')
@@ -444,6 +446,9 @@ export default function App() {
                   <Button variant="outline" onClick={() => setLogsFor(i.name)}>
                     Logs
                   </Button>
+                  <Button variant="outline" onClick={() => setBackupsFor(i.name)}>
+                    Backups
+                  </Button>
                   <Button
                     variant="outline"
                     disabled={cardBusy}
@@ -498,6 +503,14 @@ export default function App() {
       </main>
 
       {logsFor && <LogsDrawer name={logsFor} onClose={() => setLogsFor(null)} />}
+      {backupsFor && (
+        <BackupsModal
+          name={backupsFor}
+          demo={demo}
+          onClose={() => setBackupsFor(null)}
+          onChanged={() => void load()}
+        />
+      )}
       {creating && (
         <NewProjectModal
           defaultPort={nextPort()}

@@ -3,6 +3,54 @@
 All notable changes to Locket. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [0.7.3] — 2026-12-27
+
+**Real backups — PocketBase's own backup system, from the dashboard.**
+
+### Added
+- **Backups modal** (per-instance *Backups* button on every card):
+  - **Backup now** — creates a backup through PocketBase's official backup API
+    (`POST /api/backups`); the archive is PocketBase's own consistent snapshot
+    in `<pbhome>/<name>/data/backups/`. Locket never tars a live `data.db`.
+  - **Scheduled backups + retention** — presets (Hourly, Every 6h, Daily 03:00,
+    Weekly) or a custom 5-field cron plus *Keep last*; saved into PocketBase's
+    own backups settings (`PATCH /api/settings` → `backups.cron` /
+    `backups.cronMaxKeep`), so PocketBase runs the schedule itself.
+  - **List / download / restore** — archives with size and age; download streams
+    the zip through Locket's auth (PocketBase file token under the hood);
+    restore asks for confirmation, then shows a live restore log.
+- **Restore with safety net** — `POST /api/instances/<name>/backups/<key>/restore`:
+  takes a safety backup of the current state through PocketBase's API, stops the
+  systemd unit, unpacks the archive into the stopped data dir (refusing path
+  traversal / archives without `data.db`), clears stale SQLite WAL/SHM files
+  that would otherwise be replayed over the restored database, starts the unit
+  and waits for a healthy `/api/health` — rolling back to the previous files
+  automatically if the instance doesn't come up. The previous files are kept in
+  `<pbhome>/<name>/.pre-restore-<ts>/` and as the safety backup for undo.
+- **Locket backup account** — per instance, `locket-backup@<name>.local`, created
+  on first use with the official `pocketbase superuser upsert` CLI; the random
+  password lives root-only (0600) in `<pbhome>/<name>/.locket-backup.json`.
+- **API**: `GET/POST /api/instances/<name>/backups`,
+  `PUT …/backups/schedule`, `GET …/backups/<key>/download`,
+  `POST …/backups/<key>/restore` (auth required, key validated).
+- **Ops card** now counts PocketBase's own backup archives
+  (`<pbhome>/<name>/data/backups/*.zip`), falling back to legacy
+  `/var/backups/pocketbase/<name>_*.tar.gz` tarballs.
+- Demo mode shows a seeded backups list (writes disabled).
+- Tests: backup key validation, PB timestamp normalisation, archive inspection
+  (path traversal / missing `data.db` refused), restore orchestration incl.
+  rollback when unhealthy, schedule validation, demo routing.
+
+### Fixed
+- **First-boot race in the New Project wizard** — after `add.sh` starts a brand
+  new instance, Locket now waits until `/api/health` is green before running
+  `pocketbase superuser upsert`. Previously both processes could initialise the
+  fresh SQLite file at the same time (`SQLITE_BUSY`), crashing the first start.
+
+### Changed
+- Docs: Quick start "Backups" section, Features/README bullets, backups modal
+  screenshot.
+
 ## [0.7.2] — 2026-12-27
 
 **Starter schemas — pick a blueprint in the wizard, collections exist on first boot.**

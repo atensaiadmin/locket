@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"net/http"
 	"time"
 )
 
@@ -128,4 +129,54 @@ func demoActionOutput(action, name string) string {
 	default:
 		return ""
 	}
+}
+
+// demoBackupsInfo returns a seeded backup list + schedule for demo mode.
+func demoBackupsInfo(name string) BackupsInfo {
+	now := time.Now().UTC()
+	type seed struct {
+		age  time.Duration
+		size int64
+	}
+	seeds := map[string][]seed{
+		"notes":     {{2 * time.Hour, 225839}, {26 * time.Hour, 221402}, {50 * time.Hour, 218904}},
+		"journal":   {{26 * time.Hour, 118004}},
+		"atlas-api": {{5 * time.Hour, 4498634}, {29 * time.Hour, 4401211}},
+	}
+	schedules := map[string]BackupSchedule{
+		"notes":     {Cron: "0 3 * * *", CronMaxKeep: 7},
+		"journal":   {Cron: "", CronMaxKeep: 3},
+		"atlas-api": {Cron: "0 3 * * *", CronMaxKeep: 3},
+	}
+	info := BackupsInfo{
+		Available: true,
+		Backups:   []Backup{},
+		Schedule:  schedules[name],
+		Dir:       "/opt/pocketbase/" + name + "/data/backups",
+	}
+	for _, s := range seeds[name] {
+		t := now.Add(-s.age)
+		info.Backups = append(info.Backups, Backup{
+			Key:      fmt.Sprintf("pb_backup_%s_%s.zip", name, t.Format("20060102150405")),
+			Size:     s.size,
+			Modified: t.Format(time.RFC3339),
+		})
+	}
+	return info
+}
+
+// handleDemoBackups serves the backups endpoints in demo mode: the list is
+// sample data, every write action is politely refused.
+func handleDemoBackups(w http.ResponseWriter, r *http.Request, p Project, rest []string) {
+	if len(rest) == 0 && r.Method == http.MethodGet {
+		writeJSON(w, http.StatusOK, demoBackupsInfo(p.Name))
+		return
+	}
+	if len(rest) == 1 && rest[0] == "schedule" && r.Method == http.MethodGet {
+		writeJSON(w, http.StatusOK, demoBackupsInfo(p.Name).Schedule)
+		return
+	}
+	writeJSON(w, http.StatusBadRequest, map[string]any{
+		"error": "demo mode — sample data only. Backups, schedules and restores are disabled; install Locket on your server to use them for real.",
+	})
 }

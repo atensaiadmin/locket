@@ -12,6 +12,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"time"
 )
 
 var (
@@ -208,6 +209,18 @@ func handleCreateProject(w http.ResponseWriter, r *http.Request) {
 	// is ready to log in to. A blank password is generated and shown once in
 	// the connect card — Locket never stores it.
 	if req.SuperuserEmail != "" {
+		// A brand-new instance runs its first-boot migrations as soon as it
+		// starts. Wait until it is healthy before running the superuser CLI —
+		// otherwise both processes initialise the fresh SQLite file at once
+		// (SQLITE_BUSY, and the instance can crash on first start).
+		if err := waitHealthy(Project{Name: req.Name, Port: req.Port}, 30*time.Second); err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]any{
+				"error": "the instance was created, but it did not become healthy within 30s: " + err.Error() +
+					" — check: journalctl -u pocketbase-" + req.Name + " (then retry the superuser with: " + superuserRetryHint(req.Name, req.SuperuserEmail) + ")",
+				"output": string(out),
+			})
+			return
+		}
 		pw := req.SuperuserPassword
 		generated := false
 		if pw == "" {
@@ -240,22 +253,7 @@ func upsertSuperuser(name, email, password string) (string, error) {
 	dataDir := filepath.Join(*pbHome, name, "data")
 	args := []string{"superuser", "upsert", email, password, "--dir=" + dataDir}
 
-	// On a Linux server running as root, run as the pocketbase system user so
-	// the data files get the right owner (same as deploy.sh's migrate step).
-	var cmd *exec.Cmd
-	if os.Geteuid() == 0 {
-		if _, err := userLookup("pocketbase"); err == nil {
-			if sudo, err := exec.LookPath("sudo"); err == nil {
-				cmd = exec.Command(sudo, append([]string{"-u", "pocketbase", "--", pbBin}, args...)...)
-			} else if runuser, err := exec.LookPath("runuser"); err == nil {
-				cmd = exec.Command(runuser, append([]string{"-u", "pocketbase", "--", pbBin}, args...)...)
-			}
-		}
-	}
-	if cmd == nil {
-		cmd = exec.Command(pbBin, args...)
-	}
-	out, err := cmd.CombinedOutput()
+	out, err := runPocketBaseCLI(pbBin, args...)
 	return string(out), err
 }
 
