@@ -34,7 +34,7 @@ PocketBase, and it only works where PocketBase is already running.
 - **Status history** — a rolling sparkline of each instance's health
 - **Logs** — view `journalctl` logs per instance, with level filter + live follow
 - **Actions** — deploy (`git pull` + migrate + restart) and restart, one click
-- **Add project** — create a new instance (name/port/domain) from the dashboard
+- **Add project** — create a new instance from the dashboard (name, port, optional domain — the free port is suggested for you)
 - **Deep-links** — jump straight into each instance's native admin (`/_/`)
 - **Access-key auth** — first-run setup, login, hashed keys, update checker
 

@@ -54,7 +54,7 @@ Ship an update (`git pull` + migrate + restart) or bounce a single instance with
 
 ### Add a project
 
-Create a new PocketBase instance from the dashboard — Locket scaffolds the folder, systemd unit, and Caddy site.
+Create a new PocketBase instance from the dashboard — name, port and an optional domain; Locket suggests a free port and scaffolds the folder, systemd unit, and (with a domain) the Caddy site.
 </div>
 
 <div class="lx-card" markdown>

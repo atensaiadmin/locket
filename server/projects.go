@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"net"
 	"net/http"
 	"os"
 	"os/exec"
@@ -33,10 +34,47 @@ func validateProjectInput(name, port, domain string) error {
 	if err != nil || n < 1024 || n > 65535 {
 		return fmt.Errorf("invalid port %q — use a number between 1024 and 65535", port)
 	}
-	if !projectDomainRe.MatchString(domain) {
-		return fmt.Errorf("invalid domain %q — use a hostname like app.example.com", domain)
+	// The domain is optional — leave it blank to serve the instance on its port only.
+	if domain != "" && !projectDomainRe.MatchString(domain) {
+		return fmt.Errorf("invalid domain %q — use a hostname like app.example.com (or leave it blank for a port-only instance)", domain)
 	}
 	return nil
+}
+
+// portAvailable reports whether nothing is currently listening on the port on
+// this host's loopback interface. Used to reject a busy port before add.sh runs.
+func portAvailable(port string) bool {
+	ln, err := net.Listen("tcp", "127.0.0.1:"+port)
+	if err != nil {
+		return false
+	}
+	_ = ln.Close()
+	return true
+}
+
+// handleSuggestPort returns the first free port at or above max(existing)+1.
+// Route: GET /api/projects/suggest-port  (auth required)
+func handleSuggestPort(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		writeJSON(w, http.StatusMethodNotAllowed, map[string]any{"error": "method not allowed"})
+		return
+	}
+	maxPort := 8090
+	if projects, err := loadProjects(*configPath); err == nil {
+		for _, p := range projects {
+			if n, err := strconv.Atoi(p.Port); err == nil && n > maxPort {
+				maxPort = n
+			}
+		}
+	}
+	for p := maxPort + 1; p <= 65535; p++ {
+		port := strconv.Itoa(p)
+		if portAvailable(port) {
+			writeJSON(w, http.StatusOK, map[string]any{"port": port})
+			return
+		}
+	}
+	writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "no free port found"})
 }
 
 // handleCreateProject provisions a new PocketBase instance via add.sh.
@@ -76,6 +114,12 @@ func handleCreateProject(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusConflict, map[string]any{"error": "port already in use: " + req.Port})
 			return
 		}
+	}
+	if !portAvailable(req.Port) {
+		writeJSON(w, http.StatusConflict, map[string]any{
+			"error": "port " + req.Port + " is already in use on this server — pick a free one",
+		})
+		return
 	}
 
 	// Run the provisioning script (whitelisted path, validated args).

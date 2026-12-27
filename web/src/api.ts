@@ -132,6 +132,13 @@ export async function runAction(name: string, action: Action): Promise<string> {
   return data.output ?? ''
 }
 
+export async function suggestPort(): Promise<string> {
+  const res = await fetch('/api/projects/suggest-port', withAuth())
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  const data = await res.json()
+  return String(data.port)
+}
+
 export interface CreateProjectResult {
   ok: boolean
   output: string

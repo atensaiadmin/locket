@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Add a new PocketBase project on this server (the "create instance" step).
 #
-#   add.sh <name> <port> <domain>
+#   add.sh <name> <port> [domain]        (domain is optional)
 #
 # What it does:
-#   1. validates the inputs (name / port / domain)
+#   1. validates the inputs (name / port / optional domain)
 #   2. appends "<name> <port> <domain>" to projects.conf
 #   3. scaffolds /opt/pocketbase/<name> from the project template
 #   4. re-runs generate.sh (systemd units + Caddyfile, reloads both)
@@ -31,10 +31,14 @@ DOMAIN="${3:-}"
   echo "ERROR: invalid port '$PORT' — use a number between 1024 and 65535" >&2
   exit 1
 }
-[[ "$DOMAIN" =~ ^([a-z0-9-]+\.)+[a-z]{2,}$ ]] || {
-  echo "ERROR: invalid domain '$DOMAIN' — use a hostname like app.example.com" >&2
-  exit 1
-}
+# Domain is optional — leave it blank to serve the instance on its port only
+# (no Caddy site / HTTPS until you add one later).
+if [ -n "$DOMAIN" ]; then
+  [[ "$DOMAIN" =~ ^([a-z0-9-]+\.)+[a-z]{2,}$ ]] || {
+    echo "ERROR: invalid domain '$DOMAIN' — use a hostname like app.example.com (or leave it blank)" >&2
+    exit 1
+  }
+fi
 
 [ -f "$CONF" ] || { echo "ERROR: missing $CONF" >&2; exit 1; }
 
@@ -50,8 +54,12 @@ if grep -vE '^[[:space:]]*#' "$CONF" | cut -d' ' -f2 | grep -qx -- "$PORT"; then
 fi
 
 # ---- register in projects.conf --------------------------------------------
-echo "$NAME $PORT $DOMAIN" >> "$CONF"
-echo "==> registered $NAME ($DOMAIN -> :$PORT) in $CONF"
+if [ -n "$DOMAIN" ]; then
+  echo "$NAME $PORT $DOMAIN" >> "$CONF"
+else
+  echo "$NAME $PORT" >> "$CONF"
+fi
+echo "==> registered $NAME (${DOMAIN:-no domain} -> :$PORT) in $CONF"
 
 # ---- scaffold the project dir ---------------------------------------------
 mkdir -p "$PB_HOME/$NAME"
@@ -68,7 +76,12 @@ echo "==> ready $PB_HOME/$NAME (pb_migrations, pb_hooks, pb_public)"
 systemctl enable --now "pocketbase-$NAME"
 
 echo ""
-echo "Done. Next:"
-echo "  point DNS for $DOMAIN at this VPS (A record), then"
-echo "  open https://$DOMAIN/_/ to create the superuser"
-echo "  (or curl http://127.0.0.1:$PORT/_/ to check it's serving)"
+if [ -n "$DOMAIN" ]; then
+  echo "Done. Next:"
+  echo "  point DNS for $DOMAIN at this VPS (A record), then"
+  echo "  open https://$DOMAIN/_/ to create the superuser"
+  echo "  (or curl http://127.0.0.1:$PORT/_/ to check it's serving)"
+else
+  echo "Done. No domain given — the instance is served on http://127.0.0.1:$PORT only."
+  echo "  Open http://127.0.0.1:$PORT/_/ to create the superuser (add a domain later when you want HTTPS)."
+fi

@@ -3,6 +3,26 @@
 All notable changes to Locket. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [0.6.1] — 2026-12-27
+
+**New Project: optional domain and a real free-port suggestion.**
+
+### Added
+- **Free-port suggestion** — the New Project modal asks the server for the
+  first actually-free port (`GET /api/projects/suggest-port`); creating a
+  project on a busy port is rejected with a clear 409 message.
+- **Domain is optional in New Project** — leave the domain blank to serve the
+  instance on its port only (no Caddy site until a domain is added).
+  `add.sh` / `generate.sh` accept `name port` without a domain and skip the
+  Caddy site for it; domain-less instances show "no domain" in the dashboard.
+- Tests for project-input validation (name / port / optional domain) and
+  busy-port detection.
+
+### Changed
+- `generate.sh` honours `PB_HOME`, `SYSTEMD_DIR` and `CADDY_DIR` environment
+  variables (defaults unchanged) so it can run outside `/opt` and `/etc`.
+- Landing, README, Features and Quick start describe the optional domain.
+
 ## [0.6.0] — 2026-12-27
 
 **Easier first run: one-line install, diagnostics, live dashboard.**

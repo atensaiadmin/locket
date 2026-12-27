@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { createProject } from '../api'
+import { useEffect, useRef, useState } from 'react'
+import { createProject, suggestPort } from '../api'
 import { Button } from './Button'
 
 interface NewProjectModalProps {
@@ -15,8 +15,25 @@ export function NewProjectModal({ defaultPort, onClose, onCreated }: NewProjectM
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [output, setOutput] = useState<string | null>(null)
+  const portTouched = useRef(false)
 
-  const canSubmit = name.trim() && port.trim() && domain.trim() && !busy
+  // Ask the server for the first actually-free port (the client-side max+1
+  // guess can collide with something else listening on the box).
+  useEffect(() => {
+    let alive = true
+    suggestPort()
+      .then((p) => {
+        if (alive && !portTouched.current) setPort(p)
+      })
+      .catch(() => {
+        /* keep the client-side suggestion */
+      })
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  const canSubmit = name.trim() && port.trim() && !busy
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -74,7 +91,10 @@ export function NewProjectModal({ defaultPort, onClose, onCreated }: NewProjectM
               <span className="mb-1 block text-slate-500">Port</span>
               <input
                 value={port}
-                onChange={(e) => setPort(e.target.value)}
+                onChange={(e) => {
+                  portTouched.current = true
+                  setPort(e.target.value)
+                }}
                 placeholder="8091"
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none"
               />
@@ -82,14 +102,16 @@ export function NewProjectModal({ defaultPort, onClose, onCreated }: NewProjectM
             </label>
 
             <label className="block text-sm">
-              <span className="mb-1 block text-slate-500">Domain</span>
+              <span className="mb-1 block text-slate-500">Domain (optional)</span>
               <input
                 value={domain}
                 onChange={(e) => setDomain(e.target.value)}
                 placeholder="idea1.example.com"
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none"
               />
-              <span className="mt-1 block text-xs text-slate-400">Point DNS here after creating</span>
+              <span className="mt-1 block text-xs text-slate-400">
+                Leave blank to serve on the port only — point DNS here after creating
+              </span>
             </label>
           </div>
 
