@@ -61,6 +61,9 @@ PocketBase's "create first admin" flow. Pick a key, and you're in. Future visits
 ask for that key.
 
 - If you passed `--token` (or the installer generated one for a public domain), use that key instead of creating one.
+- You can change the key later from **Settings** in the dashboard (not when the
+  key comes from `LOCKET_TOKEN` — edit the systemd unit instead, e.g.
+  `sudo systemctl edit locket` then `sudo systemctl restart locket`).
 - Keys are stored **hashed** on the server (SHA-256, owner-only file).
 
 ## 4. See your fleet

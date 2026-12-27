@@ -188,6 +188,36 @@ export interface VersionInfo {
   update_available: boolean
 }
 
+export interface SettingsInfo {
+  version: string
+  config: string
+  pbhome: string
+  install_dir: string
+  auth_file: string
+  auth_source: 'env' | 'file' | 'none'
+}
+
+export async function fetchSettings(): Promise<SettingsInfo> {
+  const res = await fetch('/api/settings', withAuth())
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return res.json()
+}
+
+export async function changeAccessKey(current: string, next: string): Promise<void> {
+  const res = await fetch(
+    '/api/auth/change-key',
+    withAuth({
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ current, next }),
+    }),
+  )
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw new Error(body?.error ?? `HTTP ${res.status}`)
+  }
+}
+
 export async function startUpdate(): Promise<void> {
   const res = await fetch('/api/update', withAuth({ method: 'POST' }))
   if (!res.ok) {

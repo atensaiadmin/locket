@@ -3,6 +3,26 @@
 All notable changes to Locket. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [0.6.3] — 2026-12-27
+
+**Settings panel + change access key from the dashboard.**
+
+### Added
+- **Settings** in the dashboard header: change your access key (verifies the
+  current key, stores the new one hashed and switches this browser over), see
+  the running version and server paths (config, PocketBase home, install dir),
+  copy the terminal update command, and jump to docs / releases / GitHub.
+- `GET /api/settings` returns those read-only server details;
+  `POST /api/auth/change-key` changes the key.
+- Changing the key is refused with a clear explanation when it is managed by
+  the `LOCKET_TOKEN` environment variable (edit the systemd unit instead).
+- Login / setup form inputs carry autocomplete hints for password managers.
+- Tests for change-key (wrong current key, short key, env-managed) and the
+  settings endpoint.
+
+### Changed
+- Quick start, Features and README mention Settings / changing the access key.
+
 ## [0.6.2] — 2026-12-27
 
 **One-click update from the dashboard.**

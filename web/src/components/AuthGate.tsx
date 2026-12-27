@@ -60,6 +60,8 @@ export function AuthGate({ mode, onAuthed }: AuthGateProps) {
               value={key}
               onChange={(e) => setKey(e.target.value)}
               placeholder="••••••••"
+              name="locket-access-key"
+              autoComplete={mode === 'setup' ? 'new-password' : 'current-password'}
               autoFocus
               className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none"
             />
@@ -73,6 +75,8 @@ export function AuthGate({ mode, onAuthed }: AuthGateProps) {
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
                 placeholder="••••••••"
+                name="locket-access-key-confirm"
+                autoComplete="new-password"
                 className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none"
               />
             </label>

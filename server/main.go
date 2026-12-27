@@ -56,6 +56,8 @@ func main() {
 	http.HandleFunc("/api/projects", requireAuth(handleCreateProject))
 	http.HandleFunc("/api/projects/suggest-port", requireAuth(handleSuggestPort))
 	http.HandleFunc("/api/update", requireAuth(handleUpdate))
+	http.HandleFunc("/api/settings", requireAuth(handleSettings))
+	http.HandleFunc("/api/auth/change-key", requireAuth(handleAuthChangeKey))
 
 	// Serve the embedded web UI (built via build.sh → copied into server/static).
 	staticRoot, _ := fs.Sub(staticFS, "static")

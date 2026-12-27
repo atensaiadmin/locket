@@ -119,13 +119,57 @@ func handleAuthSetup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	dir := filepath.Dir(*authFile)
-	if err := os.MkdirAll(dir, 0o700); err != nil {
+	if err := writeKeyHash(hashKey(body.Key)); err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": err.Error()})
 		return
 	}
-	data, _ := json.Marshal(map[string]string{"key_hash": hashKey(body.Key)})
-	if err := os.WriteFile(*authFile, data, 0o600); err != nil {
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+}
+
+// writeKeyHash stores the SHA-256 key hash in the auth file (owner-only).
+func writeKeyHash(hash string) error {
+	dir := filepath.Dir(*authFile)
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return err
+	}
+	data, _ := json.Marshal(map[string]string{"key_hash": hash})
+	return os.WriteFile(*authFile, data, 0o600)
+}
+
+// POST /api/auth/change-key { current, next } → change the access key.
+// Refuses when LOCKET_TOKEN is set, since the env var overrides the stored file.
+func handleAuthChangeKey(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeJSON(w, http.StatusMethodNotAllowed, map[string]any{"error": "method not allowed"})
+		return
+	}
+	if strings.TrimSpace(os.Getenv("LOCKET_TOKEN")) != "" {
+		writeJSON(w, http.StatusBadRequest, map[string]any{
+			"error": "the access key is managed by the LOCKET_TOKEN environment variable — change it in the systemd unit (e.g. `sudo systemctl edit locket`) and restart locket",
+		})
+		return
+	}
+	if !keyIsSet() {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "no access key set yet — create one on first visit"})
+		return
+	}
+	var body struct {
+		Current string `json:"current"`
+		Next    string `json:"next"`
+	}
+	if json.NewDecoder(r.Body).Decode(&body) != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "invalid body"})
+		return
+	}
+	if !validKey(body.Current) {
+		writeJSON(w, http.StatusUnauthorized, map[string]any{"error": "current access key is incorrect"})
+		return
+	}
+	if len(body.Next) < 8 {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "new access key must be at least 8 characters"})
+		return
+	}
+	if err := writeKeyHash(hashKey(body.Next)); err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": err.Error()})
 		return
 	}

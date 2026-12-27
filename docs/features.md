@@ -24,6 +24,7 @@ all. Locket fills that gap: a beautiful, self-hosted dashboard for managing
 - **Add project** — create a new instance from the dashboard (name, port, optional domain; free port suggested)
 - **Deep-links** — jump straight into each instance's native admin (`/_/`)
 - **Access-key auth** — first-run setup + login, hashed keys, update checker
+- **Settings** — change your access key, see server paths, copy the update command
 
 ## What it deliberately is NOT
 

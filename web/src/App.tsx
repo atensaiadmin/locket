@@ -18,6 +18,7 @@ import { LogsDrawer } from './components/LogsDrawer'
 import { AuthGate } from './components/AuthGate'
 import { Sparkline } from './components/Sparkline'
 import { NewProjectModal } from './components/NewProjectModal'
+import { SettingsModal } from './components/SettingsModal'
 import locketIcon from './assets/icon2.svg'
 
 function fmtUptime(s: number): string {
@@ -66,6 +67,7 @@ export default function App() {
   const [outputError, setOutputError] = useState(false)
   const [logsFor, setLogsFor] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const [version, setVersion] = useState<VersionInfo | null>(null)
   const [auth, setAuth] = useState<'loading' | 'setup' | 'login' | 'ready'>('loading')
   const [errorHint, setErrorHint] = useState<string | null>(null)
@@ -273,6 +275,9 @@ export default function App() {
             <Button variant="ghost" onClick={load} disabled={!!busy}>
               ↻ Refresh
             </Button>
+            <Button variant="ghost" onClick={() => setSettingsOpen(true)}>
+              Settings
+            </Button>
             <Button variant="ghost" onClick={logout}>
               Log out
             </Button>
@@ -477,6 +482,7 @@ export default function App() {
           onCreated={onProjectCreated}
         />
       )}
+      {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} />}
         </>
       )}
     </div>
