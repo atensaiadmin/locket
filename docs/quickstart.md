@@ -102,6 +102,20 @@ port (Locket prefills the first free port it finds):
   server's public IP, so a wrong or missing A record shows up *before* Caddy
   fails to get a certificate. Informational only: you can still create first
   and fix DNS later.
+- **Starter schema (optional)** — pick a blueprint of starter collections and
+  they're ready the moment the instance boots:
+
+  | Starter | Collections | What you get |
+  |---------|-------------|--------------|
+  | **Blank** | — | Nothing — design your own schema in the admin UI |
+  | **Waitlist** | `waitlist` | Public signup capture: anyone can POST, only admins read; unique email; `status` = waiting / invited / joined |
+  | **Notes** | `notes` | Private notes: title, rich-text content, tags, pinned — superuser only |
+  | **SaaS base** | `users`, `organizations`, `projects` | Multi-tenant start: users sign up, own organizations and projects; API rules scope every record to its owner |
+
+  Blueprints are plain PocketBase migration files (`pb_migrations/*.js`) that
+  PocketBase applies itself on first start — edit or delete them later in
+  Admin UI → Collections, or drop your own folder into
+  `<pbhome>/schema-templates/` to extend the list.
 - **Superuser (optional)** — email + password. Once provisioning succeeds,
   Locket creates the PocketBase superuser with the official
   `pocketbase superuser upsert` CLI, so `/_/` is ready to sign in to. Leave the
@@ -121,7 +135,7 @@ SDK snippet. Dismiss it once you've saved what you need — the instance stays i
 the fleet. You can of course still open `https://<domain>/_/` (or
 `http://127.0.0.1:<port>/_/`) yourself.
 
-![New Project wizard — name, port, optional domain with DNS check, optional superuser](assets/screenshots/new-project.png)
+![New Project wizard — name, port, optional domain with DNS check, starter schema picker, optional superuser](assets/screenshots/new-project.png)
 
 ![Connect card — admin/API/health endpoints, superuser credentials, SDK snippet](assets/screenshots/connect-card.png)
 

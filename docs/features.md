@@ -22,6 +22,7 @@ all. Locket fills that gap: a beautiful, self-hosted dashboard for managing
 - **Deploy / Restart** — one-click per project (wraps `deploy.sh` / systemd)
 - **One-click update** — the version banner's *Update now* runs the updater on the server and reloads when the new version is up
 - **New Project wizard** — create an instance from the dashboard: name, port (a free port is suggested) and an optional domain with a **DNS pre-check** (does that hostname already point at this server?). An optional **superuser** is created right after provisioning with the official `pocketbase superuser upsert` CLI — leave the password blank and Locket generates a strong one for you
+- **Starter schemas** — pick a blueprint in the wizard and its collections exist the moment the instance boots: **Waitlist** (public signup capture, admin-only reads), **Notes** (private, superuser only) or **SaaS base** (users + owner-scoped organizations and projects). They are plain `pb_migrations` files PocketBase applies itself — edit them in Admin UI → Collections, or add your own template folder to `<pbhome>/schema-templates/`
 - **Per-instance secrets** — every new instance gets its own random `PB_ENCRYPT_KEY` (mode-600 key file); existing instances keep their key when configs are regenerated
 - **Connect card** — once a project is live: Admin UI / API / health links, superuser credentials (a generated password is shown once, never stored) and a copy-ready JavaScript SDK snippet
 - **Deep-links** — jump straight into each instance's native admin (`/_/`)
@@ -64,5 +65,5 @@ for app authors and operators:
 
 ## Status
 
-v0.7.1 — active development. See the [README](https://github.com/atensaiadmin/locket/blob/main/README.md) and
+v0.7.2 — active development. See the [README](https://github.com/atensaiadmin/locket/blob/main/README.md) and
 [CHANGELOG](https://github.com/atensaiadmin/locket/blob/main/CHANGELOG.md) for the current feature set.

@@ -29,6 +29,8 @@ type createProjectReq struct {
 	// `pocketbase superuser upsert`. A blank password means "generate one".
 	SuperuserEmail    string `json:"superuser_email"`
 	SuperuserPassword string `json:"superuser_password"`
+	// Optional starter schema blueprint id (see schemas.go); "" or "blank" = none.
+	Template string `json:"template"`
 }
 
 // validateProjectInput sanity-checks the fields before anything touches disk.
@@ -104,6 +106,7 @@ func handleCreateProject(w http.ResponseWriter, r *http.Request) {
 	req.Port = strings.TrimSpace(req.Port)
 	req.Domain = strings.ToLower(strings.TrimSpace(req.Domain))
 	req.SuperuserEmail = strings.ToLower(strings.TrimSpace(req.SuperuserEmail))
+	req.Template = strings.ToLower(strings.TrimSpace(req.Template))
 
 	if err := validateProjectInput(req.Name, req.Port, req.Domain); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"error": err.Error()})
@@ -123,6 +126,27 @@ func handleCreateProject(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusBadRequest, map[string]any{"error": "superuser password must be at least 8 characters (leave it blank to generate one)"})
 			return
 		}
+	}
+
+	// Starter schema blueprint: must be one we ship (or one an admin added to
+	// <pbhome>/schema-templates), and it has to be on disk for add.sh to copy
+	// into the new instance's pb_migrations/.
+	var tpl SchemaTemplate
+	hasTemplate := false
+	if !isBlankTemplate(req.Template) {
+		t, ok := findSchemaTemplate(req.Template)
+		if !ok {
+			writeJSON(w, http.StatusBadRequest, map[string]any{
+				"error": "unknown starter template: " + req.Template + " — available: " + schemaTemplateIDs(),
+			})
+			return
+		}
+		if err := materializeSchemaTemplates(*pbHome); err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "could not write schema templates: " + err.Error()})
+			return
+		}
+		tpl, hasTemplate = t, true
+		req.Template = t.ID
 	}
 
 	// Reject duplicates against the live projects.conf.
@@ -152,7 +176,7 @@ func handleCreateProject(w http.ResponseWriter, r *http.Request) {
 	// Pass PB_HOME explicitly so the script uses the same home as the server
 	// (--pbhome) instead of its own compiled-in default.
 	script := filepath.Join(*pbHome, "scripts", "add.sh")
-	cmd := exec.Command("bash", script, req.Name, req.Port, req.Domain)
+	cmd := exec.Command("bash", script, req.Name, req.Port, req.Domain, req.Template)
 	cmd.Env = append(os.Environ(), "PB_HOME="+*pbHome)
 	out, err := cmd.CombinedOutput()
 	if err != nil {
@@ -170,6 +194,14 @@ func handleCreateProject(w http.ResponseWriter, r *http.Request) {
 			"port":   req.Port,
 			"domain": req.Domain,
 		},
+	}
+
+	if hasTemplate {
+		resp["schema"] = map[string]any{
+			"id":          tpl.ID,
+			"title":       tpl.Title,
+			"collections": tpl.Collections,
+		}
 	}
 
 	// Optional: create the PocketBase superuser with the official CLI so /_/

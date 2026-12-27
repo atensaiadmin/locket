@@ -152,6 +152,16 @@ func runInit(args []string, out io.Writer) int {
 		}
 	}
 
+	// ---- starter schema blueprints (copied into new instances by add.sh) ----
+	schemaRoot := filepath.Join(*pbDir, "schema-templates")
+	if *dryRun {
+		ok("schemas      would create %s/<starter>/*.js (%s)", schemaRoot, schemaTemplateIDs())
+	} else if err := materializeSchemaTemplates(*pbDir); err != nil {
+		fail("schemas      could not create %s: %v", schemaRoot, err)
+	} else {
+		ok("schemas      %s/{%s}", schemaRoot, strings.ReplaceAll(schemaTemplateIDs(), ", ", ","))
+	}
+
 	// ---- pocketbase system user (Linux, root only) ----
 	if runtime.GOOS == "linux" {
 		if _, err := userLookup("pocketbase"); err == nil {

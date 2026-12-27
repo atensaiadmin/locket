@@ -1,0 +1,5 @@
+{
+  "title": "Notes",
+  "description": "Private notes — title, rich-text content, tags and a pinned flag. Superuser only (reachable from the Admin UI and server-side code).",
+  "collections": ["notes"]
+}

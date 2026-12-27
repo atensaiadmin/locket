@@ -152,11 +152,31 @@ export interface CreatedSuperuser {
   password?: string
 }
 
+export interface CreatedSchema {
+  id: string
+  title: string
+  collections: string[]
+}
+
 export interface CreateProjectResult {
   ok: boolean
   output: string
   instance?: CreatedInstance
   superuser?: CreatedSuperuser
+  schema?: CreatedSchema
+}
+
+export interface SchemaTemplate {
+  id: string
+  title: string
+  description: string
+  collections: string[]
+}
+
+export async function fetchSchemas(): Promise<SchemaTemplate[]> {
+  const res = await fetch('/api/schemas', withAuth())
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return res.json()
 }
 
 export async function createProject(
@@ -165,6 +185,7 @@ export async function createProject(
   domain: string,
   superuserEmail = '',
   superuserPassword = '',
+  template = '',
 ): Promise<CreateProjectResult> {
   const res = await fetch('/api/projects', withAuth({
     method: 'POST',
@@ -175,6 +196,7 @@ export async function createProject(
       domain,
       superuser_email: superuserEmail,
       superuser_password: superuserPassword,
+      template,
     }),
   }))
   if (!res.ok) {

@@ -105,6 +105,25 @@ const pb = new PocketBase('${baseUrl}')
             <Row label="API base URL" value={baseUrl} />
             <Row label="Health check" value={healthUrl} />
           </dl>
+          {result.schema && (
+            <div className="mt-4">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                Starter schema · {result.schema.title}
+              </h3>
+              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                {result.schema.collections.map((c) => (
+                  <code key={c} className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-800">
+                    {c}
+                  </code>
+                ))}
+              </div>
+              <p className="mt-2 text-xs text-slate-500">
+                Created by PocketBase itself from plain migration files in{' '}
+                <code className="rounded bg-slate-100 px-1">pb_migrations/</code> on first start —
+                open Admin UI → Collections to change them.
+              </p>
+            </div>
+          )}
           <p className="mt-3 text-xs text-slate-500">
             {inst.domain ? (
               <>

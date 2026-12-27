@@ -1,0 +1,5 @@
+{
+  "title": "Waitlist",
+  "description": "Public signup capture — anyone can join, only admins read. Unique email, and a status that flows waiting → invited → joined.",
+  "collections": ["waitlist"]
+}

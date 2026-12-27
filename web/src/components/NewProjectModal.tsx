@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { createProject, dnsCheck, suggestPort, type CreateProjectResult, type DNSCheckResult } from '../api'
+import {
+  createProject,
+  dnsCheck,
+  fetchSchemas,
+  suggestPort,
+  type CreateProjectResult,
+  type DNSCheckResult,
+  type SchemaTemplate,
+} from '../api'
 import { Button } from './Button'
 
 interface NewProjectModalProps {
@@ -13,6 +21,8 @@ export function NewProjectModal({ defaultPort, onClose, onCreated }: NewProjectM
   const [port, setPort] = useState(defaultPort)
   const [domain, setDomain] = useState('')
   const [suEmail, setSuEmail] = useState('')
+  const [starters, setStarters] = useState<SchemaTemplate[]>([])
+  const [starter, setStarter] = useState('blank')
   const [suPassword, setSuPassword] = useState('')
   const [dns, setDns] = useState<DNSCheckResult | null>(null)
   const [dnsBusy, setDnsBusy] = useState(false)
@@ -21,6 +31,22 @@ export function NewProjectModal({ defaultPort, onClose, onCreated }: NewProjectM
   const [error, setError] = useState<string | null>(null)
   const [output, setOutput] = useState<string | null>(null)
   const portTouched = useRef(false)
+
+  // Starter schema blueprints come from the server (embedded in the binary,
+  // plus any custom folders an admin added to <pbhome>/schema-templates).
+  useEffect(() => {
+    let alive = true
+    fetchSchemas()
+      .then((list) => {
+        if (alive) setStarters(list)
+      })
+      .catch(() => {
+        /* starter picker falls back to Blank only */
+      })
+    return () => {
+      alive = false
+    }
+  }, [])
 
   // Ask the server for the first actually-free port (the client-side max+1
   // guess can collide with something else listening on the box).
@@ -68,6 +94,7 @@ export function NewProjectModal({ defaultPort, onClose, onCreated }: NewProjectM
         domain.trim(),
         suEmail.trim().toLowerCase(),
         suPassword,
+        starter === 'blank' ? '' : starter,
       )
       // Success: the connect card + provisioning output are shown by the App,
       // and the modal closes — otherwise the form stays open with the "Create
@@ -193,6 +220,56 @@ export function NewProjectModal({ defaultPort, onClose, onCreated }: NewProjectM
               DNS check failed: {dnsError}
             </div>
           )}
+
+          <fieldset className="rounded-lg border border-slate-200 p-3">
+            <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
+              Starter schema
+            </legend>
+            <p className="mb-2 text-xs text-slate-500">
+              Starter collections shipped as plain{' '}
+              <code className="rounded bg-slate-100 px-1">pb_migrations</code> — PocketBase creates
+              them itself on first start, so you can edit or drop them later.
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {[{ id: 'blank', title: 'Blank', description: 'No collections — design your own schema in the admin UI.', collections: [] as string[] }, ...starters].map((t) => {
+                const active = starter === t.id
+                return (
+                  <label
+                    key={t.id}
+                    className={`flex cursor-pointer flex-col gap-0.5 rounded-lg border px-2.5 py-2 transition-colors ${
+                      active
+                        ? 'border-slate-900 bg-slate-50 ring-1 ring-slate-900'
+                        : 'border-slate-200 hover:border-slate-300'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="starter"
+                      className="sr-only"
+                      checked={active}
+                      onChange={() => setStarter(t.id)}
+                    />
+                    <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-800">
+                      <span
+                        className={`inline-block h-2 w-2 rounded-full ${active ? 'bg-slate-900' : 'border border-slate-300'}`}
+                      />
+                      {t.title}
+                    </span>
+                    <span className="text-[11px] leading-snug text-slate-500">{t.description}</span>
+                    {t.collections.length > 0 && (
+                      <span className="mt-0.5 flex flex-wrap gap-1">
+                        {t.collections.map((c) => (
+                          <code key={c} className="rounded bg-slate-100 px-1 text-[10px] text-slate-600">
+                            {c}
+                          </code>
+                        ))}
+                      </span>
+                    )}
+                  </label>
+                )
+              })}
+            </div>
+          </fieldset>
 
           <fieldset className="rounded-lg border border-slate-200 p-3">
             <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-slate-400">

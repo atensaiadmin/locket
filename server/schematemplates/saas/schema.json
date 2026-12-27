@@ -1,0 +1,5 @@
+{
+  "title": "SaaS base",
+  "description": "Multi-tenant starting point — built-in users sign up, own organizations and projects. API rules scope every record to its owner.",
+  "collections": ["users", "organizations", "projects"]
+}
