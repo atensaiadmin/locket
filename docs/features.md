@@ -1,4 +1,4 @@
-# Locket — Overview
+# Locket — Features
 
 ## The one-liner
 
@@ -37,5 +37,5 @@ all. Locket fills that gap: a beautiful, self-hosted dashboard for managing
 
 ## Status
 
-v0.4.0 — active development. See the [README](../README.md) and
-[CHANGELOG](../CHANGELOG.md) for the current feature set.
+v0.5.4 — active development. See the [README](https://github.com/atensaiadmin/locket/blob/main/README.md) and
+[CHANGELOG](https://github.com/atensaiadmin/locket/blob/main/CHANGELOG.md) for the current feature set.

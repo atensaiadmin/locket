@@ -1,24 +1,55 @@
 site_name: Locket
 site_description: The case you carry your PocketBase fleet in — a self-hosted control plane / fleet dashboard for PocketBase.
+site_url: https://atensaiadmin.github.io/locket/
 repo_url: https://github.com/atensaiadmin/locket
+repo_name: atensaiadmin/locket
+copyright: Copyright &copy; 2026 Atensai &middot; MIT licensed &middot; Not affiliated with or endorsed by PocketBase
 theme:
   name: material
+  custom_dir: overrides
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: emerald
-      accent: emerald
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: emerald
-      accent: emerald
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.top
+    - content.code.copy
+    - search.highlight
   logo: https://raw.githubusercontent.com/atensaiadmin/locket/main/web/src/assets/icon2.svg
   favicon: https://raw.githubusercontent.com/atensaiadmin/locket/main/web/src/assets/icon2.svg
+
+extra_css:
+  - stylesheets/extra.css
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/atensaiadmin/locket
 
 markdown_extensions:
   - admonition
   - tables
-  - fenced_code
+  - attr_list
+  - md_in_html
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
   - toc:
       permalink: true
 

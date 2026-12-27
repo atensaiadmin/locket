@@ -1,0 +1,345 @@
+/* Locket landing page — used by the home template (overrides/home.html). */
+
+/* Theme palette: emerald, matching the Locket logo (#059669).
+   mkdocs.yml sets primary/accent to "custom" so these variables are not
+   overridden by one of the built-in Material palettes. */
+:root {
+  --md-primary-fg-color: #059669;
+  --md-primary-fg-color--light: #34d399;
+  --md-primary-fg-color--dark: #047857;
+  --md-primary-bg-color: #ffffff;
+  --md-primary-bg-color--light: rgba(255, 255, 255, 0.7);
+  --md-accent-fg-color: #047857;
+  --md-accent-bg-color: #ffffff;
+  --md-accent-bg-color--light: rgba(255, 255, 255, 0.7);
+  --md-typeset-a-color: #047857;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-accent-fg-color: #34d399;
+  --md-typeset-a-color: #34d399;
+}
+
+:root {
+  --lx-card-bg: #ffffff;
+  --lx-card-border: #e2e8f0;
+  --lx-card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px -10px rgba(15, 23, 42, 0.08);
+  --lx-text: #0f172a;
+  --lx-muted: #64748b;
+  --lx-accent: #10b981;
+  --lx-accent-soft: rgba(16, 185, 129, 0.12);
+}
+
+[data-md-color-scheme="slate"] {
+  --lx-card-bg: rgba(30, 41, 59, 0.55);
+  --lx-card-border: rgba(148, 163, 184, 0.22);
+  --lx-card-shadow: none;
+  --lx-text: #f1f5f9;
+  --lx-muted: #94a3b8;
+  --lx-accent: #34d399;
+  --lx-accent-soft: rgba(52, 211, 153, 0.14);
+}
+
+/* ---- Hero ---------------------------------------------------------------- */
+
+.lx-hero {
+  position: relative;
+  overflow: hidden;
+  color: #cbd5e1;
+  background:
+    radial-gradient(52rem 28rem at 10% -10%, rgba(16, 185, 129, 0.32), transparent 62%),
+    radial-gradient(46rem 26rem at 95% 0%, rgba(45, 212, 191, 0.18), transparent 60%),
+    #0b1220;
+}
+
+.lx-hero__inner {
+  max-width: 61rem;
+  margin: 0 auto;
+  padding: 4rem 1.25rem 3.5rem;
+  text-align: center;
+}
+
+.md-typeset .lx-hero__eyebrow {
+  display: inline-block;
+  margin: 0 auto 1.1rem;
+  padding: 0.3rem 0.9rem;
+  border: 1px solid rgba(110, 231, 183, 0.35);
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.1);
+  color: #6ee7b7;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.md-typeset .lx-hero__title {
+  max-width: 40rem;
+  margin: 0 auto;
+  color: #f8fafc;
+  font-size: clamp(2rem, 4.6vw, 3.1rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.lx-hero__accent {
+  background: linear-gradient(92deg, #6ee7b7 0%, #2dd4bf 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.md-typeset .lx-hero__lede {
+  max-width: 38rem;
+  margin: 1.25rem auto 0;
+  color: #cbd5e1;
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+.lx-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 2rem;
+}
+
+.md-typeset .lx-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 8rem;
+  padding: 0.6rem 1.3rem;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  border-radius: 0.55rem;
+  color: #e2e8f0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.md-typeset .lx-btn:hover {
+  border-color: rgba(203, 213, 225, 0.8);
+  background: rgba(148, 163, 184, 0.14);
+  color: #ffffff;
+}
+
+.md-typeset .lx-btn--primary {
+  border-color: #10b981;
+  background: #10b981;
+  color: #03271b;
+}
+
+.md-typeset .lx-btn--primary:hover {
+  border-color: #34d399;
+  background: #34d399;
+  color: #03271b;
+}
+
+.lx-hero__facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 1.4rem;
+  margin: 1.6rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: #94a3b8;
+  font-size: 0.66rem;
+}
+
+.md-typeset .lx-hero__facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.lx-hero__facts li::before {
+  content: "";
+  width: 0.35rem;
+  height: 0.35rem;
+  border-radius: 50%;
+  background: #34d399;
+}
+
+/* Browser-frame presentation of the dashboard screenshot */
+
+.lx-shot {
+  max-width: 100%;
+  margin: 2.75rem auto 0;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 0.8rem;
+  background: #0f172a;
+  box-shadow: 0 40px 80px -30px rgba(2, 6, 23, 0.8), 0 0 0 1px rgba(2, 6, 23, 0.6);
+  overflow: hidden;
+}
+
+.lx-shot__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.55rem 0.8rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  background: #131c2e;
+}
+
+.lx-shot__bar span {
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  background: #334155;
+}
+
+.lx-shot__bar span:nth-child(1) { background: #f87171; }
+.lx-shot__bar span:nth-child(2) { background: #fbbf24; }
+.lx-shot__bar span:nth-child(3) { background: #34d399; }
+
+.lx-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border-radius: 0;
+}
+
+@media screen and (max-width: 44em) {
+  .lx-hero__inner {
+    padding: 2.75rem 0.9rem 2.5rem;
+  }
+
+  .md-typeset .lx-hero__lede {
+    font-size: 0.95rem;
+  }
+
+  .lx-shot {
+    margin-top: 2rem;
+    border-radius: 0.6rem;
+  }
+
+  .md-typeset .lx-landing > h2 {
+    margin-top: 2.25rem;
+  }
+}
+
+/* ---- Landing content (docs/index.md) -------------------------------------- */
+
+.md-typeset .lx-landing > h2 {
+  margin-top: 3rem;
+  padding: 0;
+  border: 0;
+  color: var(--lx-text);
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.lx-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.8rem;
+  margin: 1.25rem 0 0;
+}
+
+.lx-card {
+  padding: 1.1rem 1.15rem 1.05rem;
+  border: 1px solid var(--lx-card-border);
+  border-radius: 0.7rem;
+  background: var(--lx-card-bg);
+  box-shadow: var(--lx-card-shadow);
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.lx-card:hover {
+  border-color: var(--lx-accent);
+  transform: translateY(-2px);
+}
+
+.md-typeset .lx-card > p:first-child {
+  margin: 0 0 0.65rem;
+  line-height: 0;
+}
+.md-typeset .lx-card > p:last-child { margin-bottom: 0; }
+
+.md-typeset .lx-card .twemoji.lx-card__icon {
+  --md-icon-size: 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  margin: 0;
+  border-radius: 0.55rem;
+  background: var(--lx-accent-soft);
+  color: var(--lx-accent);
+}
+
+.md-typeset .lx-card h3 {
+  margin: 0 0 0.3rem;
+  padding: 0;
+  color: var(--lx-text);
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.md-typeset .lx-card h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.md-typeset .lx-card h3 a::after {
+  content: " \2192";
+  color: var(--lx-muted);
+  font-weight: 500;
+}
+
+.md-typeset .lx-card h3 a:hover { color: var(--lx-accent); }
+
+.md-typeset .lx-card p {
+  color: var(--lx-muted);
+  font-size: 0.75rem;
+  line-height: 1.65;
+}
+
+.md-typeset .lx-landing .tabbed-set {
+  margin: 1.25rem 0 0;
+}
+
+.md-typeset .lx-landing .tabbed-labels > label {
+  padding: 0.55rem 0.9rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.md-typeset .lx-note {
+  margin: 1.25rem 0 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--lx-card-border);
+  border-left: 0.2rem solid var(--lx-accent);
+  border-radius: 0.5rem;
+  background: var(--lx-card-bg);
+  color: var(--lx-muted);
+  font-size: 0.72rem;
+  line-height: 1.6;
+}
+
+.md-typeset .lx-note p { margin: 0; }
+
+.md-typeset .lx-fineprint {
+  margin: 2.5rem 0 0;
+  color: var(--lx-muted);
+  font-size: 0.68rem;
+  line-height: 1.6;
+}
+
+@media screen and (max-width: 44em) {
+  /* keep the three install tabs visible without horizontal scrolling */
+  .md-typeset .lx-landing .tabbed-labels > label {
+    padding: 0.5rem 0.3rem;
+    font-size: 0.6rem;
+  }
+}

@@ -46,9 +46,10 @@ for pair in "${TARGETS[@]}"; do
     bin="locket.exe"
   fi
   (cd server && GOOS="$os" GOARCH="$arch" go build -ldflags "-X main.Version=v$VERSION" -o "../${out}/${bin}" .)
-  # Include a per-version README + config example so a download is self-contained.
+  # Include a per-version README + config example + license so a download is self-contained.
   cp README.md "$out/README.md" 2>/dev/null || true
   cp projects.conf.example "$out/projects.conf.example" 2>/dev/null || true
+  cp LICENSE "$out/LICENSE" 2>/dev/null || true
   # Ship the provisioning + installer scripts so a release is fully
   # self-contained and version-matched (no dependency on live main).
   for s in install.sh update.sh uninstall.sh add.sh generate.sh deploy.sh; do

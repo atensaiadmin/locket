@@ -14,6 +14,10 @@
   <a href="https://github.com/atensaiadmin/locket/actions"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/atensaiadmin/locket/release.yml?style=flat-square" /></a>
 </p>
 
+<p align="center">
+  <img src="docs/assets/dashboard.png" alt="Locket dashboard — three healthy PocketBase instances with uptime, disk usage, status history, and Logs / Restart / Deploy buttons" width="900" />
+</p>
+
 **Locket** is a self-hosted control plane / fleet dashboard for PocketBase.
 It sits *on top of* running PocketBase instances — it never forks or bundles
 PocketBase, and it only works where PocketBase is already running.

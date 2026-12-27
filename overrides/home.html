@@ -1,0 +1,39 @@
+{% extends "main.html" %}
+
+<!-- Landing hero (home page only — see docs/index.md) -->
+{% block hero %}
+<section class="lx-hero">
+  <div class="lx-hero__inner">
+    <p class="lx-hero__eyebrow">Self-hosted control plane for PocketBase</p>
+    <h1 class="lx-hero__title">The case you carry your <span class="lx-hero__accent">PocketBase fleet</span> in.</h1>
+    <p class="lx-hero__lede">
+      Locket sits on top of your running PocketBase instances — live health, ops,
+      logs, and one-click deploy &amp; restart from a single dashboard. One embedded
+      binary. No fork, no bundle.
+    </p>
+    <div class="lx-hero__actions">
+      <a class="lx-btn lx-btn--primary" href="{{ 'quickstart/' | url }}">Get started</a>
+      <a class="lx-btn" href="https://github.com/atensaiadmin/locket/releases">Releases</a>
+      <a class="lx-btn" href="https://github.com/atensaiadmin/locket">GitHub</a>
+    </div>
+    <ul class="lx-hero__facts">
+      <li>Not a fork</li>
+      <li>Not a clone</li>
+      <li>Single binary</li>
+      <li>MIT licensed</li>
+    </ul>
+    <figure class="lx-shot">
+      <div class="lx-shot__bar" aria-hidden="true"><span></span><span></span><span></span></div>
+      <img src="{{ 'assets/dashboard.png' | url }}" width="1440" height="454"
+           alt="Locket dashboard: three healthy PocketBase instances with uptime, disk usage, version, status history and Logs / Restart / Deploy buttons">
+    </figure>
+  </div>
+</section>
+{% endblock %}
+
+<!-- Home content comes from docs/index.md, rendered without sidebars -->
+{% block content %}
+<div class="lx-landing">
+  {{ page.content }}
+</div>
+{% endblock %}
