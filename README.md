@@ -92,6 +92,10 @@ rewrites the systemd unit (preserving your access key, config path, listen
 address and PocketBase home), and restarts. Needs a published release — see
 [releases](https://github.com/atensaiadmin/locket/releases).
 
+You can also click **Update now** on the dashboard's "new version available"
+banner — it runs the same updater on the server and reloads when the new
+version is up (log: `/opt/locket/update.log`).
+
 ## Documentation
 
 - **Docs site:** https://atensaiadmin.github.io/locket/

@@ -98,6 +98,11 @@ so the new version actually loads. `install.sh` also keeps a fresh copy of
 itself at `/opt/locket/scripts/`, so running the update from there always uses
 the latest installer — you never need to re-download a zip to update.
 
+Or from the dashboard: when a newer release exists, the amber banner shows
+**Update now**. It starts the same updater on the server (in a transient
+systemd unit so the restart doesn't kill it), then the page reloads once the
+new version answers. The updater's output goes to `/opt/locket/update.log`.
+
 ## Verify it works
 
 On the server:

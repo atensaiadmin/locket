@@ -20,6 +20,7 @@ all. Locket fills that gap: a beautiful, self-hosted dashboard for managing
 - **Status history** — a rolling sparkline of each instance's health
 - **Logs** — `journalctl` per instance, with level filter + live follow
 - **Deploy / Restart** — one-click per project (wraps `deploy.sh` / systemd)
+- **One-click update** — the version banner's *Update now* runs the updater on the server and reloads when the new version is up
 - **Add project** — create a new instance from the dashboard (name, port, optional domain; free port suggested)
 - **Deep-links** — jump straight into each instance's native admin (`/_/`)
 - **Access-key auth** — first-run setup + login, hashed keys, update checker

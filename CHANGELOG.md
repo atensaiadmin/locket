@@ -3,6 +3,28 @@
 All notable changes to Locket. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [0.6.2] — 2026-12-27
+
+**One-click update from the dashboard.**
+
+### Added
+- **Update now button** — the "new version available" banner now starts the
+  server-side updater directly (`POST /api/update`, auth required) instead of
+  only linking to GitHub Releases.
+  - The updater (`/opt/locket/scripts/update.sh`) runs in a transient
+    `systemd-run` unit so `install.sh`'s restart doesn't kill it mid-run
+    (falls back to `nohup` where systemd-run is unavailable); its output goes
+    to `/opt/locket/update.log`.
+  - The dashboard reports "Updating…", waits for Locket to answer again and
+    reloads the page once the running version changes.
+- `locket --install-dir` flag (default `/opt/locket`) locates the updater
+  script on non-default installs.
+- Tests for the update handler (method check, missing script, starts script).
+
+### Changed
+- README, Quick start and Features describe the in-dashboard update button and
+  the update log location.
+
 ## [0.6.1] — 2026-12-27
 
 **New Project: optional domain and a real free-port suggestion.**

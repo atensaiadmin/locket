@@ -4,6 +4,7 @@ import {
   fetchVersion,
   fetchHistory,
   runAction,
+  startUpdate,
   fetchAuthStatus,
   storeKey,
   clearStoredKey,
@@ -69,7 +70,11 @@ export default function App() {
   const [auth, setAuth] = useState<'loading' | 'setup' | 'login' | 'ready'>('loading')
   const [errorHint, setErrorHint] = useState<string | null>(null)
   const [lastChecked, setLastChecked] = useState<string | null>(null)
+  const [updating, setUpdating] = useState(false)
+  const [updateMsg, setUpdateMsg] = useState<string | null>(null)
+  const [updateError, setUpdateError] = useState<string | null>(null)
   const outputRef = useRef<HTMLDivElement | null>(null)
+  const updateTimer = useRef<ReturnType<typeof setInterval> | null>(null)
 
   const load = async () => {
     try {
@@ -102,6 +107,46 @@ export default function App() {
   }
 
   const loadVersion = () => fetchVersion().then(setVersion).catch(() => {})
+
+  // One-click update: ask the server to run update.sh, then wait for Locket to
+  // come back with a new version and reload the page.
+  const onUpdate = async () => {
+    if (!version || updating) return
+    const from = version.version
+    setUpdating(true)
+    setUpdateError(null)
+    setUpdateMsg('Starting update…')
+    try {
+      await startUpdate()
+      setUpdateMsg('Updating — Locket is restarting, this page reloads when the new version is up…')
+      const started = Date.now()
+      updateTimer.current = setInterval(async () => {
+        try {
+          const health = await fetch('/api/health')
+          if (health.ok) {
+            const v = await fetchVersion()
+            if (v.version !== from) {
+              if (updateTimer.current) clearInterval(updateTimer.current)
+              window.location.reload()
+              return
+            }
+          }
+        } catch {
+          /* server is restarting — keep waiting */
+        }
+        if (Date.now() - started > 180000) {
+          if (updateTimer.current) clearInterval(updateTimer.current)
+          setUpdating(false)
+          setUpdateMsg(null)
+          setUpdateError('Update is taking longer than expected — check `journalctl -u locket` or the update log on the server.')
+        }
+      }, 2500)
+    } catch (e) {
+      setUpdating(false)
+      setUpdateMsg(null)
+      setUpdateError(e instanceof Error ? e.message : 'failed to start update')
+    }
+  }
 
   useEffect(() => {
     ;(async () => {
@@ -137,6 +182,13 @@ export default function App() {
   useEffect(() => {
     if (output !== null) outputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
   }, [output])
+
+  // Stop the update watcher if the component goes away.
+  useEffect(() => {
+    return () => {
+      if (updateTimer.current) clearInterval(updateTimer.current)
+    }
+  }, [])
 
   const onAuthed = async (key: string) => {
     storeKey(key)
@@ -228,16 +280,29 @@ export default function App() {
         </div>
         {version?.update_available && (
           <div className="border-t border-amber-200 bg-amber-50 px-6 py-2 text-sm text-amber-800">
-            ✨ New version available: <strong>v{version.latest.replace(/^v/, '')}</strong> (you're on v
-            {version.version.replace(/^v/, '')}).{' '}
-            <a
-              href={`https://github.com/${'atensaiadmin'}/locket/releases`}
-              target="_blank"
-              rel="noreferrer"
-              className="font-medium underline underline-offset-2 hover:text-amber-900"
-            >
-              View releases
-            </a>
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1">
+              <span>
+                ✨ New version available: <strong>v{version.latest.replace(/^v/, '')}</strong> (you're
+                on v{version.version.replace(/^v/, '')}).
+              </span>
+              <button
+                onClick={onUpdate}
+                disabled={updating}
+                className="rounded-md border border-amber-300 bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900 transition-colors hover:bg-amber-200 disabled:opacity-60"
+              >
+                {updating ? 'Updating…' : 'Update now'}
+              </button>
+              <a
+                href={`https://github.com/${'atensaiadmin'}/locket/releases`}
+                target="_blank"
+                rel="noreferrer"
+                className="text-xs font-medium underline underline-offset-2 hover:text-amber-900"
+              >
+                View releases
+              </a>
+              {updateMsg && <span className="text-xs text-amber-700">{updateMsg}</span>}
+              {updateError && <span className="text-xs text-rose-700">{updateError}</span>}
+            </div>
           </div>
         )}
       </header>

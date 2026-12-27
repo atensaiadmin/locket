@@ -188,6 +188,14 @@ export interface VersionInfo {
   update_available: boolean
 }
 
+export async function startUpdate(): Promise<void> {
+  const res = await fetch('/api/update', withAuth({ method: 'POST' }))
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw new Error(body?.error ?? `HTTP ${res.status}`)
+  }
+}
+
 export async function fetchVersion(): Promise<VersionInfo> {
   const res = await fetch('/api/version', withAuth())
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
