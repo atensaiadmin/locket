@@ -102,6 +102,7 @@ version is up (log: `/opt/locket/update.log`).
 - [Overview](docs/overview.md)
 - [Features](docs/features.md)
 - [Quick start](docs/quickstart.md)
+- [Troubleshooting](docs/troubleshooting.md) — common fixes (forgotten access key, empty dashboard, down instances, Caddy/HTTPS, updates)
 
 ## Credits
 

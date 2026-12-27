@@ -3,6 +3,24 @@
 All notable changes to Locket. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [0.6.5] — 2026-12-27
+
+**Docs: troubleshooting FAQ, requirements summary, consistent links.**
+
+### Added
+- **[Troubleshooting](https://atensaiadmin.github.io/locket/troubleshooting/)**
+  page: forgotten access key (recover from the unit / key file / browser, or
+  reset with a `LOCKET_TOKEN` drop-in), "Couldn't load your instances",
+  instances showing down, logs off-systemd, Caddy/HTTPS (DNS, 525), busy ports,
+  New Project / Deploy failures, "updated but still old version", non-default
+  paths, and a requirements-at-a-glance table.
+- Troubleshooting card on the landing page, entry in the docs nav, README link,
+  and a pointer at the end of the Quick start.
+
+### Changed
+- README, landing and Quick start use the same install commands, flag/env
+  table and requirements wording (no functional changes).
+
 ## [0.6.4] — 2026-12-27
 
 **Non-default layouts: PB_HOME, install dir and Caddy upstream are honoured everywhere.**

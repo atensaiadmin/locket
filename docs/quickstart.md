@@ -163,3 +163,9 @@ Installed with non-default paths? Pass the same variables `install.sh` used:
 `INSTALL_DIR`, `SYSTEMD_DIR`, `CADDY_DIR` (and `UPSTREAM` if the unit is
 already gone).
 
+---
+
+Something not working? See [Troubleshooting](troubleshooting.md) — it covers a
+forgotten access key, an empty dashboard, down instances, Caddy/HTTPS issues
+and update problems.
+

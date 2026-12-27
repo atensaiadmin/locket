@@ -140,6 +140,14 @@ The full feature tour — fleet overview, ops, logs, actions, auth, and what Loc
 Install, first login, adding a project, updating, and verifying it works.
 </div>
 
+<div class="lx-card" markdown>
+:material-lifebuoy:{ .lx-card__icon }
+
+### [Troubleshooting](troubleshooting.md)
+
+Symptom → fix: forgotten access key, empty dashboard, down instances, Caddy/HTTPS, updates.
+</div>
+
 </div>
 
 <p class="lx-fineprint">
