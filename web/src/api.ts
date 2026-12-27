@@ -107,7 +107,12 @@ export async function loginKey(key: string): Promise<void> {
 
 export async function fetchInstances(): Promise<Instance[]> {
   const res = await fetch('/api/instances', withAuth())
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    const err = new Error(body?.error ?? `HTTP ${res.status}`) as Error & { hint?: string }
+    err.hint = body?.hint
+    throw err
+  }
   return res.json()
 }
 

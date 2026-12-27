@@ -77,21 +77,22 @@ First-run setup, hashed keys, and an update checker — safe to put on your own 
 
 ## Install on your PocketBase server
 
-Unzip a [release](https://github.com/atensaiadmin/locket/releases) on the server that
-already runs PocketBase (Linux + systemd), then from the unzipped folder:
+One command, run as root on the server that already runs PocketBase (Linux + systemd):
 
 === "Localhost only"
 
     ```bash
-    bash install.sh
+    curl -fsSL https://raw.githubusercontent.com/atensaiadmin/locket/main/scripts/install.sh \
+      | sudo bash
     ```
 
-    Installs to `/opt/locket` and serves on port 8090 — reach it through an SSH tunnel.
+    Installs to `/opt/locket` and binds to `127.0.0.1:8090` — reach it through an SSH tunnel.
 
 === "Public domain"
 
     ```bash
-    DOMAIN=locket.example.com bash install.sh
+    curl -fsSL https://raw.githubusercontent.com/atensaiadmin/locket/main/scripts/install.sh \
+      | sudo bash -s -- --domain locket.example.com
     ```
 
     Adds a Caddy site with automatic HTTPS for `locket.example.com`.
@@ -99,14 +100,16 @@ already runs PocketBase (Linux + systemd), then from the unzipped folder:
 === "Preset key"
 
     ```bash
-    DOMAIN=locket.example.com TOKEN=mysecret bash install.sh
+    curl -fsSL https://raw.githubusercontent.com/atensaiadmin/locket/main/scripts/install.sh \
+      | sudo bash -s -- --domain locket.example.com --token mysecret
     ```
 
     Pre-sets the access key instead of generating one.
 
 <div class="lx-note" markdown>
 **Requirements:** a server running PocketBase with a `projects.conf`, and systemd.
-Locket only works where PocketBase already runs — it never bundles or modifies it.
+Prefer a release zip? Unzip it and run `sudo bash install.sh`. Locket only works
+where PocketBase already runs — it never bundles or modifies it.
 </div>
 
 ## Documentation

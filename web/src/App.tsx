@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   fetchInstances,
   fetchVersion,
@@ -29,6 +29,21 @@ function fmtUptime(s: number): string {
   return `${m}m`
 }
 
+// Condense a health-check error into a short, human reason for the card.
+function shortReason(msg: string): string {
+  const m = msg.toLowerCase()
+  if (m.includes('connection refused')) return 'connection refused — is PocketBase running?'
+  if (m.includes('timeout') || m.includes('deadline exceeded')) return 'timed out'
+  if (m.includes('no such host')) return 'unknown host'
+  return msg
+}
+
+function fmtClock(iso: string): string {
+  const d = new Date(iso)
+  if (isNaN(d.getTime())) return ''
+  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+}
+
 function fmtBytes(b: number): string {
   if (!b) return '–'
   const units = ['B', 'KB', 'MB', 'GB', 'TB']
@@ -52,12 +67,22 @@ export default function App() {
   const [creating, setCreating] = useState(false)
   const [version, setVersion] = useState<VersionInfo | null>(null)
   const [auth, setAuth] = useState<'loading' | 'setup' | 'login' | 'ready'>('loading')
+  const [errorHint, setErrorHint] = useState<string | null>(null)
+  const [lastChecked, setLastChecked] = useState<string | null>(null)
+  const outputRef = useRef<HTMLDivElement | null>(null)
 
   const load = async () => {
     try {
       setError(null)
+      setErrorHint(null)
       const data = await fetchInstances()
       setInstances(data)
+      const checked = data
+        .map((i) => i.health?.checked_at)
+        .filter(Boolean)
+        .sort()
+        .pop()
+      if (checked) setLastChecked(checked)
       // fetch history per instance (best-effort, ignore failures)
       const h: Record<string, HealthPoint[]> = {}
       await Promise.all(
@@ -72,6 +97,7 @@ export default function App() {
       setHistory(h)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'failed to load')
+      setErrorHint((e as { hint?: string }).hint ?? null)
     }
   }
 
@@ -95,6 +121,22 @@ export default function App() {
       }
     })()
   }, [])
+
+  // Refresh health while the tab is visible so the dashboard stays live
+  // without clicking Refresh.
+  useEffect(() => {
+    if (auth !== 'ready') return
+    const id = setInterval(() => {
+      if (document.visibilityState === 'visible') void load()
+    }, 20000)
+    return () => clearInterval(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auth])
+
+  // Keep the latest action output in view when it appears.
+  useEffect(() => {
+    if (output !== null) outputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  }, [output])
 
   const onAuthed = async (key: string) => {
     storeKey(key)
@@ -154,7 +196,9 @@ export default function App() {
             <img src={locketIcon} alt="" className="h-6 w-6" />
             <span>
               Locket
-              <span className="ml-2 text-sm font-normal text-slate-400">PocketBase fleet</span>
+              <span className="ml-2 text-sm font-normal text-slate-400">
+                PocketBase fleet{lastChecked ? ` · checked ${fmtClock(lastChecked)}` : ''}
+              </span>
             </span>
             {version && (
               <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500">
@@ -163,6 +207,14 @@ export default function App() {
             )}
           </h1>
           <div className="flex items-center gap-2">
+            <a
+              href="https://atensaiadmin.github.io/locket/"
+              target="_blank"
+              rel="noreferrer"
+              className="px-2 py-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
+            >
+              Docs
+            </a>
             <Button onClick={() => setCreating(true)} disabled={!!busy}>
               ＋ New Project
             </Button>
@@ -193,20 +245,43 @@ export default function App() {
       <main className="mx-auto max-w-6xl px-6 py-8">
         {error && (
           <div className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-            {error}
+            <p className="font-semibold">Couldn't load your instances</p>
+            <p className="mt-1 break-words">{error}</p>
+            {errorHint && <p className="mt-2 text-rose-600">{errorHint}</p>}
           </div>
         )}
 
         {instances.length === 0 && !error ? (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
-            <p className="text-sm text-slate-500">No instances found in projects.conf</p>
-            <Button className="mt-4" onClick={() => setCreating(true)}>
-              ＋ New Project
-            </Button>
+          <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+            <p className="text-sm font-semibold text-slate-700">No instances found in projects.conf</p>
+            <p className="mx-auto mt-1 max-w-lg text-sm text-slate-500">
+              Locket lists the PocketBase instances from your{' '}
+              <code className="rounded bg-slate-100 px-1">projects.conf</code> — one line per instance:
+            </p>
+            <pre className="mx-auto mt-3 inline-block rounded-lg bg-slate-900 px-4 py-2 text-left text-xs text-slate-100">
+              myapp 8091 myapp.example.com
+            </pre>
+            <p className="mt-3 text-sm text-slate-500">
+              Add one below, or edit projects.conf on the server (the domain is optional) and click
+              Refresh.
+            </p>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+              <Button onClick={() => setCreating(true)}>＋ New Project</Button>
+              <a
+                href="https://atensaiadmin.github.io/locket/quickstart/"
+                target="_blank"
+                rel="noreferrer"
+                className="text-sm font-medium text-slate-600 underline underline-offset-2 hover:text-slate-900"
+              >
+                Quick start guide →
+              </a>
+            </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {instances.map((i) => (
+            {instances.map((i) => {
+              const cardBusy = busy?.startsWith(`${i.name}:`) ?? false
+              return (
               <article
                 key={i.name}
                 className="flex flex-col rounded-xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md"
@@ -215,19 +290,28 @@ export default function App() {
                   <div className="min-w-0">
                     <h3 className="truncate text-sm font-semibold text-slate-900">{i.name}</h3>
                     <p className="mt-0.5 truncate text-xs text-slate-500">
-                      <a
-                        href={`https://${i.domain}/_/`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="underline decoration-slate-300 hover:text-slate-900"
-                      >
-                        {i.domain}
-                      </a>
+                      {i.domain ? (
+                        <a
+                          href={`https://${i.domain}/_/`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="underline decoration-slate-300 hover:text-slate-900"
+                        >
+                          {i.domain}
+                        </a>
+                      ) : (
+                        <span className="text-slate-400">no domain</span>
+                      )}
                       <span className="mx-1.5 text-slate-300">•</span>
                       Port {i.port}
                     </p>
+                    {!i.health.healthy && i.health.message && (
+                      <p className="mt-0.5 truncate text-xs text-rose-500" title={i.health.message}>
+                        {shortReason(i.health.message)}
+                      </p>
+                    )}
                   </div>
-                  <StatusDot healthy={i.health.healthy} />
+                  <StatusDot healthy={i.health.healthy} message={i.health.message} />
                 </div>
 
                 <div className="mt-4 border-y border-slate-100 bg-slate-50/60 px-5 py-3">
@@ -269,27 +353,29 @@ export default function App() {
                   </Button>
                   <Button
                     variant="outline"
-                    disabled={!!busy}
+                    disabled={cardBusy}
                     onClick={() => act(i.name, 'restart')}
                   >
-                    Restart
+                    {busy === `${i.name}:restart` ? 'Restarting…' : 'Restart'}
                   </Button>
                   <Button
                     variant="outline"
                     className="ml-auto"
-                    disabled={!!busy}
+                    disabled={cardBusy}
                     onClick={() => act(i.name, 'deploy')}
                   >
                     {busy === `${i.name}:deploy` ? 'Deploying…' : 'Deploy'}
                   </Button>
                 </div>
               </article>
-            ))}
+              )
+            })}
           </div>
         )}
 
         {output !== null && (
           <div
+            ref={outputRef}
             className={`mt-4 overflow-hidden rounded-lg border bg-slate-900 text-xs text-slate-100 ${
               outputError ? 'border-rose-500/50' : 'border-slate-200'
             }`}

@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"log"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 )
@@ -16,14 +17,25 @@ import (
 var staticFS embed.FS
 
 var (
-	configPath = flag.String("config", "/opt/pocketbase/projects.conf", "path to projects.conf")
-	addr       = flag.String("addr", ":8090", "listen address")
-	pbHome     = flag.String("pbhome", "/opt/pocketbase", "PocketBase home dir")
-	authFile   = flag.String("auth-file", "/opt/locket/auth.json", "path to the access-key store")
+	configPath  = flag.String("config", "/opt/pocketbase/projects.conf", "path to projects.conf")
+	addr        = flag.String("addr", ":8090", "listen address")
+	pbHome      = flag.String("pbhome", "/opt/pocketbase", "PocketBase home dir")
+	authFile    = flag.String("auth-file", "/opt/locket/auth.json", "path to the access-key store")
+	installDir  = flag.String("install-dir", "/opt/locket", "Locket install dir (used by the self-updater)")
+	showVersion = flag.Bool("version", false, "print the Locket version and exit")
 )
 
 func main() {
+	// `locket check [flags]` — read-only diagnostics (config, tools, health).
+	if len(os.Args) > 1 && os.Args[1] == "check" {
+		os.Exit(runCheck(os.Args[2:], os.Stdout))
+	}
+
 	flag.Parse()
+	if *showVersion {
+		fmt.Println(Version)
+		return
+	}
 
 	// Safety guard (closes the first-visit window): if no access key is set and
 	// we'd bind all interfaces, refuse to start. Set a key first via the UI on
@@ -63,7 +75,12 @@ func handleInstances(w http.ResponseWriter, r *http.Request) {
 	}
 	projects, err := loadProjects(*configPath)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": err.Error()})
+		writeJSON(w, http.StatusInternalServerError, map[string]any{
+			"error": err.Error(),
+			"hint": fmt.Sprintf(
+				"Locket reads its instance list from %s — one line per PocketBase instance: <name> <port> <domain>. "+
+					"Run `locket check` on the server for a full diagnosis.", *configPath),
+		})
 		return
 	}
 

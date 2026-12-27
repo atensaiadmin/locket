@@ -5,23 +5,44 @@ Get Locket running on a server that already has PocketBase (with a
 
 ## 1. Install (one command)
 
-```bash
-# On the server. Localhost only (access via SSH tunnel):
-bash install.sh
+Run as **root** on the server that already runs PocketBase (Linux + systemd):
 
-# Or with a public domain (adds Caddy reverse proxy + auto-HTTPS):
-DOMAIN=locket.example.com bash install.sh
+```bash
+# Loopback only (default) — reach it through an SSH tunnel:
+curl -fsSL https://raw.githubusercontent.com/atensaiadmin/locket/main/scripts/install.sh | sudo bash
+
+# Or expose it on a public domain (adds a Caddy site with automatic HTTPS):
+curl -fsSL https://raw.githubusercontent.com/atensaiadmin/locket/main/scripts/install.sh \
+  | sudo bash -s -- --domain locket.example.com
 
 # Optionally pre-set your access key at install:
-DOMAIN=locket.example.com TOKEN=mylongsecret bash install.sh
+curl -fsSL https://raw.githubusercontent.com/atensaiadmin/locket/main/scripts/install.sh \
+  | sudo bash -s -- --domain locket.example.com --token mylongsecret
 ```
 
-`install.sh` downloads the matching release binary to `/opt/locket`, creates a
-systemd service (`locket.service`), starts it, and (optionally) wires Caddy.
+(Prefer a release zip? Unzip it and run `sudo bash install.sh` with the same flags.)
 
-> **No domain? No problem.** Skip `DOMAIN` — Locket runs on localhost and you
-> reach it via an SSH tunnel. The SSH key + access key are your security. You can
-> add a domain later (see below) without reinstalling.
+`install.sh` downloads the matching release binary to `/opt/locket`, creates a
+systemd service (`locket.service`), starts it, (optionally) wires Caddy, then
+runs `locket check` and prints your dashboard URL and next steps.
+
+| Flag | Env var | Default | What it does |
+| --- | --- | --- | --- |
+| `--domain X` | `DOMAIN` | — | public hostname; adds a Caddy site with auto-HTTPS |
+| `--token X` | `TOKEN` | generated when public | access key to pre-configure |
+| `--addr X` | `ADDR` | `127.0.0.1:8090` | listen address (loopback only by default) |
+| `--config X` | `CONFIG` | `/opt/pocketbase/projects.conf` | path to `projects.conf` |
+| `--pbhome X` | `PB_HOME` | directory of `projects.conf` | PocketBase home dir |
+| `--version X` | `VERSION` | latest release | release to install |
+
+> **No domain? No problem.** Skip `--domain` — Locket binds to `127.0.0.1:8090`
+> only, so nothing is exposed; you reach it via an SSH tunnel (next step). The
+> SSH key + access key are your security. You can add a domain later (see below)
+> without reinstalling.
+
+> **Public domain = automatic access key.** When `--domain` is used (or `--addr`
+> binds all interfaces) and no `--token` is given, the installer generates one,
+> prints it, and saves it to `/opt/locket/access-key.txt`.
 
 ## 2. Open the dashboard
 
@@ -39,7 +60,7 @@ The first time you open Locket it shows **"Set your access key"** — mirroring
 PocketBase's "create first admin" flow. Pick a key, and you're in. Future visits
 ask for that key.
 
-- If you set `TOKEN=...` at install, skip this — it's already configured.
+- If you passed `--token` (or the installer generated one for a public domain), use that key instead of creating one.
 - Keys are stored **hashed** on the server (SHA-256, owner-only file).
 
 ## 4. See your fleet
@@ -64,8 +85,8 @@ server, then open `https://<domain>/_/` to create the PocketBase superuser.
 On the server:
 
 ```bash
-bash /opt/locket/scripts/update.sh   # to the latest release
-VERSION=0.4.0 bash /opt/locket/scripts/update.sh   # to a specific version
+bash /opt/locket/scripts/update.sh                  # to the latest release
+bash /opt/locket/scripts/update.sh --version 0.5.4  # to a specific version
 ```
 
 `update.sh` downloads the matching release zip, replaces the binary, rewrites
@@ -79,9 +100,15 @@ the latest installer — you never need to re-download a zip to update.
 On the server:
 
 ```bash
-systemctl status locket      # should show: active (running)
+systemctl status locket                    # should show: active (running)
 curl -s http://127.0.0.1:8090/api/health   # {"message":"API is healthy.",...}
+/opt/locket/locket check                   # config, tools, access key + per-instance health
 ```
+
+`locket check` is the quickest way to diagnose a problem: it validates
+`projects.conf` (including malformed lines and their line numbers), shows the
+PocketBase binary / systemctl / journalctl / Caddy it can see, and pings each
+instance's `/api/health`. Add `--config`, `--pbhome` or `--health=false` as needed.
 
 Then open the dashboard (step 2): you should see the fleet table with your
 instances, and the header shows the running Locket version. The "update
@@ -108,7 +135,7 @@ systemctl reload caddy
 # 3. At your DNS provider: A record  locket  →  <server IP>  (grey cloud / DNS-only)
 ```
 
-Or simply re-run `DOMAIN=locket.example.com bash install.sh` — it's idempotent.
+Or re-run the installer with `--domain locket.example.com` (the same `curl … | sudo bash -s -- --domain …` command) — it's idempotent, preserves your settings and skips the Caddy site if it already exists.
 
 ## Removing
 

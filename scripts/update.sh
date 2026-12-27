@@ -3,8 +3,11 @@
 # This is a thin, friendlier wrapper around install.sh — which already handles
 # replacing the binary, rewriting the systemd unit, and restarting.
 #
-#   bash update.sh                    # update to latest release
-#   VERSION=0.2.0 bash update.sh      # update to a specific version
+#   bash update.sh                    # update to the latest release
+#   bash update.sh --version 0.5.4    # update to a specific version
+#
+# Existing settings (config path, listen address, PocketBase home, access key)
+# are preserved by install.sh — no need to pass them again.
 set -euo pipefail
 cd "$(dirname "$0")"
 

@@ -40,32 +40,40 @@ PocketBase, and it only works where PocketBase is already running.
 
 ## Installation (one command)
 
-On the server running PocketBase:
+Run as **root** on the server that already runs PocketBase (Linux + systemd):
 
 ```bash
-# localhost only (access via SSH tunnel)
-bash install.sh
+# loopback only (default) — reach it through an SSH tunnel
+curl -fsSL https://raw.githubusercontent.com/atensaiadmin/locket/main/scripts/install.sh | sudo bash
 
 # expose publicly via Caddy (adds auto-HTTPS; point the domain at this server in DNS)
-DOMAIN=locket.example.com bash install.sh
+curl -fsSL https://raw.githubusercontent.com/atensaiadmin/locket/main/scripts/install.sh \
+  | sudo bash -s -- --domain locket.example.com
 
 # optionally pre-set the access key at install
-DOMAIN=locket.example.com TOKEN=mylongsecret bash install.sh
+curl -fsSL https://raw.githubusercontent.com/atensaiadmin/locket/main/scripts/install.sh \
+  | sudo bash -s -- --domain locket.example.com --token mylongsecret
 ```
 
+Prefer a release zip? Unzip it and run `sudo bash install.sh` with the same flags.
+
 That downloads the matching release binary, installs it to `/opt/locket`,
-creates a systemd service, and (optionally) wires it into Caddy.
+creates a systemd service, and (optionally) wires it into Caddy. At the end it
+runs `locket check` and prints your dashboard URL and next steps.
 
 **Requirements:** a server running PocketBase with a `projects.conf`
-(`/opt/pocketbase/projects.conf`), and systemd (any modern Linux).
+(`/opt/pocketbase/projects.conf`), and systemd (any modern Linux). Available
+flags: `--domain`, `--token`, `--addr`, `--config`, `--pbhome`, `--version`
+(see `install.sh --help`).
 
-> **No domain?** Skip `DOMAIN` and reach Locket via an SSH tunnel — you can add a
-> domain later without reinstalling. See [docs/quickstart.md](docs/quickstart.md).
+> **No domain?** Skip `--domain`: Locket binds to `127.0.0.1:8090` only, so you
+> reach it through an SSH tunnel — you can add a domain later without
+> reinstalling. See [docs/quickstart.md](docs/quickstart.md).
 
 ## Quick start
 
 1. Install (above)
-2. Open `http://<server>:8090` (or your configured domain)
+2. Open `http://127.0.0.1:8090` (via the SSH tunnel) or your configured domain
 3. See your fleet; click **Logs** to troubleshoot, **Deploy** to ship updates
 
 Full guide: [docs/quickstart.md](docs/quickstart.md)
@@ -75,13 +83,14 @@ Full guide: [docs/quickstart.md](docs/quickstart.md)
 Locket ships a self-updater for the server:
 
 ```bash
-bash update.sh                  # to the latest release
-VERSION=0.4.0 bash update.sh    # to a specific version
+bash /opt/locket/scripts/update.sh                  # to the latest release
+bash /opt/locket/scripts/update.sh --version 0.5.4  # to a specific version
 ```
 
 It downloads the matching release zip from GitHub, replaces the binary,
-rewrites the systemd unit (preserving your access key), and restarts. Needs a
-published release — see [releases](https://github.com/atensaiadmin/locket/releases).
+rewrites the systemd unit (preserving your access key, config path, listen
+address and PocketBase home), and restarts. Needs a published release — see
+[releases](https://github.com/atensaiadmin/locket/releases).
 
 ## Documentation
 

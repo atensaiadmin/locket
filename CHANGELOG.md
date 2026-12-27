@@ -3,6 +3,48 @@
 All notable changes to Locket. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] — 2026-12-27
+
+**Easier first run: one-line install, diagnostics, live dashboard.**
+
+### Added
+- **`locket check`** — a read-only diagnostics command (also run at the end of
+  install): validates `projects.conf`, shows the PocketBase binary / systemctl /
+  journalctl / Caddy / backups it can see, reports access-key state, and pings
+  each instance's `/api/health`. `locket --version` prints the version too.
+- **One-line root install** — `curl -fsSL …/scripts/install.sh | sudo bash`
+  (optionally `| sudo bash -s -- --domain … --token …`). The installer accepts
+  flags (`--domain --token --addr --config --pbhome --version`) and env vars,
+  checks `curl`/`unzip`/`systemctl` up front, and prints a next-steps summary.
+- Dashboard now refreshes health automatically every 20s while the tab is
+  visible (polling also updates the header's `checked HH:MM:SS` timestamp).
+- Dashboard shows a short health-failure reason per instance (e.g. "connection
+  refused — is PocketBase running?") and full detail on hover.
+- Guided empty state and error state that explain the `projects.conf` format,
+  using the server's error hint; Docs link in the header.
+- `projects.conf` lines may omit the domain (`name port`) for port-only
+  instances.
+
+### Changed
+- **Loopback by default** — `install.sh` binds `127.0.0.1:8090` unless `--addr`
+  is passed; Caddy fronts it when `--domain` is set. An access key is
+  auto-generated only when Locket is publicly exposed (printed and saved to
+  `/opt/locket/access-key.txt`).
+- Re-running the installer / `update.sh` preserves the existing `projects.conf`
+  path, listen address, PocketBase home and access key from the unit, and never
+  duplicates the Caddy site.
+- Card actions show per-card progress ("Restarting…" / "Deploying…") and the
+  action output scrolls into view.
+- README, landing page and Quick start now document the one-liner and the
+  installer flags/env table.
+
+### Fixed
+- `projects.conf` parse errors now report the file and line number instead of
+  silently skipping malformed lines; `/api/instances` errors include a fix hint.
+- Updating with a custom config path or address no longer resets the systemd
+  unit to defaults; the unit now passes `--pbhome` so provisioning scripts find
+  the right PocketBase home.
+
 ## [0.5.4] — 2026-08-17
 
 ### Fixed

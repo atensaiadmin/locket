@@ -14,30 +14,39 @@ type Project struct {
 	Domain string `json:"domain"`
 }
 
-// loadProjects parses /opt/pocketbase/projects.conf.
-// Format per line:  <name>  <port>  <domain>   (blank lines + # comments ignored)
+// loadProjects parses a projects.conf file.
+// Format per line:  <name>  <port>  [domain]   (blank lines + # comments ignored)
+// The domain is optional — an instance without one is simply served on its port.
+// A malformed line is an error (with its line number) rather than silently
+// skipped, so a typo can't make an instance quietly disappear from the fleet.
 func loadProjects(path string) ([]Project, error) {
 	f, err := os.Open(path)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("cannot read %s: %w", path, err)
 	}
 	defer f.Close()
 
 	var projects []Project
 	sc := bufio.NewScanner(f)
+	lineNo := 0
 	for sc.Scan() {
+		lineNo++
 		line := strings.TrimSpace(sc.Text())
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
 		}
 		fields := strings.Fields(line)
-		if len(fields) < 3 {
-			continue
+		if len(fields) < 2 || len(fields) > 3 {
+			return nil, fmt.Errorf("%s:%d: expected \"<name> <port> [domain]\", got: %q", path, lineNo, line)
 		}
-		projects = append(projects, Project{Name: fields[0], Port: fields[1], Domain: fields[2]})
+		p := Project{Name: fields[0], Port: fields[1]}
+		if len(fields) == 3 {
+			p.Domain = strings.ToLower(fields[2])
+		}
+		projects = append(projects, p)
 	}
 	if err := sc.Err(); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("cannot read %s: %w", path, err)
 	}
 	if len(projects) == 0 {
 		return nil, fmt.Errorf("no projects found in %s", path)
