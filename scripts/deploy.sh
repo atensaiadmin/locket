@@ -10,7 +10,7 @@
 set -euo pipefail
 
 NAME="${1:?usage: deploy.sh <project-name>}"
-PB_HOME="/opt/pocketbase"
+PB_HOME="${PB_HOME:-/opt/pocketbase}"
 DIR="$PB_HOME/$NAME"
 
 [ -d "$DIR/.git" ] || {

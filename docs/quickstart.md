@@ -157,3 +157,9 @@ bash uninstall.sh
 Removes the service, binary, and Caddy entry. **Never touches your PocketBase
 instances** in `/opt/pocketbase`.
 
+It finds the Caddy site by the upstream address recorded in the service's
+`--addr` (default `127.0.0.1:8090`), so other Caddy sites are left alone.
+Installed with non-default paths? Pass the same variables `install.sh` used:
+`INSTALL_DIR`, `SYSTEMD_DIR`, `CADDY_DIR` (and `UPSTREAM` if the unit is
+already gone).
+

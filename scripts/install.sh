@@ -20,7 +20,7 @@ ADDR="${ADDR:-}"
 CONFIG="${CONFIG:-}"
 PB_HOME="${PB_HOME:-}"
 TOKEN="${TOKEN:-}"
-INSTALL_DIR="${INSTALL_DIR:-/opt/locket}"
+INSTALL_DIR="${INSTALL_DIR:-}"
 SYSTEMD_DIR="${SYSTEMD_DIR:-/etc/systemd/system}"   # overridable for testing
 CADDY_DIR="${CADDY_DIR:-/etc/caddy}"
 
@@ -82,6 +82,10 @@ if [ -f "$UNIT" ]; then
   [ -n "$CONFIG" ]  || CONFIG="$(printf '%s\n' "$EXEC" | sed -n 's/.*--config \([^ ]*\).*/\1/p')"
   [ -n "$ADDR" ]    || ADDR="$(printf '%s\n' "$EXEC" | sed -n 's/.*--addr \([^ ]*\).*/\1/p')"
   [ -n "$PB_HOME" ] || PB_HOME="$(printf '%s\n' "$EXEC" | sed -n 's/.*--pbhome \([^ ]*\).*/\1/p')"
+  if [ -z "$INSTALL_DIR" ]; then
+    EXISTING_BIN="$(printf '%s\n' "$EXEC" | sed -n 's/^\([^ ]*\/locket\).*/\1/p')"
+    [ -n "$EXISTING_BIN" ] && INSTALL_DIR="$(dirname "$EXISTING_BIN")"
+  fi
   if [ -z "$TOKEN" ]; then
     EXISTING="$(sed -n 's/^Environment=LOCKET_TOKEN=//p' "$UNIT" | head -1)"
     if [ -n "$EXISTING" ]; then
@@ -94,6 +98,7 @@ fi
 CONFIG="${CONFIG:-/opt/pocketbase/projects.conf}"
 PB_HOME="${PB_HOME:-$(dirname "$CONFIG")}"
 ADDR="${ADDR:-127.0.0.1:8090}"   # loopback only; Caddy fronts it when DOMAIN is set
+INSTALL_DIR="${INSTALL_DIR:-/opt/locket}"
 
 # ---- access key -------------------------------------------------------------
 # Generate one when Locket will be reachable from outside loopback (a public
@@ -216,7 +221,7 @@ After=network.target
 
 [Service]
 Type=simple
-ExecStart=$INSTALL_DIR/locket --config $CONFIG --pbhome $PB_HOME --addr $ADDR
+ExecStart=$INSTALL_DIR/locket --config $CONFIG --pbhome $PB_HOME --addr $ADDR --install-dir $INSTALL_DIR
 $ENV_LINES
 Restart=on-failure
 RestartSec=5

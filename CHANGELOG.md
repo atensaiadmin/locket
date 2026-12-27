@@ -3,6 +3,25 @@
 All notable changes to Locket. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [0.6.4] — 2026-12-27
+
+**Non-default layouts: PB_HOME, install dir and Caddy upstream are honoured everywhere.**
+
+### Changed
+- `deploy.sh` honours `PB_HOME` (like `add.sh` / `generate.sh` already do).
+- The systemd unit now passes `--install-dir`, so Settings and the Update
+  button find the real install directory; re-running `install.sh` also
+  preserves a custom `INSTALL_DIR` discovered in the existing unit.
+- `uninstall.sh` accepts `INSTALL_DIR`, `SYSTEMD_DIR` and `CADDY_DIR`
+  overrides and removes the Locket Caddy site by the loopback upstream recorded
+  in the unit's `--addr` (default `127.0.0.1:8090`), keeping every other site.
+  Set `UPSTREAM` if the unit is already gone.
+
+### Fixed
+- A PocketBase home outside `/opt/pocketbase` or a Locket install outside
+  `/opt/locket` no longer breaks Deploy/Restart provisioning lookups, leaves a
+  stale Caddy site on uninstall, or points the updater at the wrong directory.
+
 ## [0.6.3] — 2026-12-27
 
 **Settings panel + change access key from the dashboard.**
